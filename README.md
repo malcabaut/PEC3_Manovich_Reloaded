@@ -15,7 +15,7 @@ En este ensayo se analizan dos casos contemporáneos de **hibridación del softw
 
 - **Qué se hibrida:** Software de vectorización calcográfica desarrollado a medida (**BuriLáser**), algoritmos de tramado vectorial puro (`fill="none"`) con variación orgánica controlada, control láser CO₂ (`Beam Studio`) sobre matriz de **metacrilato (PMMA 2–3 mm)**, corte láser y **estampación tradicional en tórculo**.
 - **Por qué es hibridación:** No es impresión digital ni imitación manual de un buril; el software traduce valores tonales en micro-surcos físicos que después retienen la tinta y se mezclan manualmente en el tórculo.
-- **Desarrollo práctico:** Creación de la estampa física original *«M.E.M.O.R.I.A.»* para el concurso internacional *Miniprint 2027 MEMORIA* (que prohíbe expresamente la impresión digital). El detalle técnico y las matrices del proceso se documentan en [Miniprint_2027_MEMORIA/](Miniprint_2027_MEMORIA/README.md).
+- **Desarrollo práctico:** Creación de la estampa física original *«M.E.M.O.R.I.A.»* para el concurso internacional *Miniprint 2027 MEMORIA* (que prohíbe expresamente la impresión digital). El detalle técnico y las matrices del proceso se documentan en [Miniprint 2027 MEMORIA (web)](https://malcabaut.github.io/PEC3_Manovich_Reloaded/Miniprint_2027_MEMORIA/).
 
 ## Re-descubriendo la hibridación: Caso 2 — Tipografía variable generativa y reactiva (`OpenType Variable Fonts` + CSS/JS)
 
