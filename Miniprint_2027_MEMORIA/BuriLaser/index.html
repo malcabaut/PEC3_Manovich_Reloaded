@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BuriLáser — grabadolaser.uma.es</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- BARRA SUPERIOR ÚNICA Y LIMPIA -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <h1>BuriLáser <a class="brand-site" href="https://grabadolaser.uma.es" target="_blank" rel="noopener noreferrer">grabadolaser.uma.es</a></h1>
+    </div>
+
+    <div class="segmented" role="tablist" aria-label="Modo de vista previa">
+      <button class="seg-btn active" data-view="vector">Vector</button>
+      <button class="seg-btn" data-view="print">Tórculo</button>
+      <button class="seg-btn" data-view="split">Cortina</button>
+      <button class="seg-btn" data-view="overlay">Superpuesto</button>
+      <button class="seg-btn" data-view="original">Original</button>
+      <button class="seg-btn" data-view="original_bw">Original B/N</button>
+      <button class="seg-btn" data-view="zones">Zonas</button>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btnMirrorQuick" class="btn btn-icon-text" type="button" title="Voltear vista izquierda ↔ derecha">⇄ Espejo</button>
+      <button id="btnToggleFocus" class="btn btn-icon-text" type="button" title="Modo Tapiz 100% (oculta panel y herramientas)">⤢ Tapiz</button>
+      <button id="btnToggleInspector" class="btn btn-icon-text" type="button" title="Mostrar / ocultar panel lateral (Tab)">◨ Panel</button>
+
+      <div class="divider-v"></div>
+
+      <button id="btnExportMaster" class="btn btn-secondary" disabled title="Descargar SVG maestro con todas las capas activas">⬇ SVG</button>
+      <button id="btnExportZip" class="btn btn-primary" disabled title="Descargar ZIP con cada plancha/capa en SVG independiente (ideal RPi3)">⬇ ZIP</button>
+    </div>
+  </header>
+
+  <!-- ÁREA DE TRABAJO FLEXBOX (100% INFALIBLE AL COLAPSAR) -->
+  <main class="workspace">
+    <!-- BARRA VERTICAL FINA DE HERRAMIENTAS (46px) -->
+    <aside class="tool-rail" id="toolRail" aria-label="Herramientas de pincel y varita">
+      <button class="rail-btn active" data-tool="pan" title="Mover tapiz / Cortina (Clic derecho o Espacio siempre mueve)">✋</button>
+      <button class="rail-btn rail-wand" data-tool="wand_bg" title="Varita Zona: 1 clic selecciona toda el área conectada">🪄</button>
+      <div class="rail-sep"></div>
+      <button class="rail-btn rail-a" data-tool="brush_bg" title="Pintar Zona A · Fondo (Cian)">A</button>
+      <button class="rail-btn rail-b" data-tool="brush_face" title="Pintar Zona B · Reserva / Detalle (Ámbar)">B</button>
+      <button class="rail-btn rail-c" data-tool="brush_garment" title="Pintar Zona C · Principal / Densa (Violeta)">C</button>
+      <div class="rail-sep"></div>
+      <button class="rail-btn rail-light" data-tool="brush_lighten" title="Pincel Aclarar (Bruñidor)">☀️</button>
+      <button class="rail-btn rail-dark" data-tool="brush_darken" title="Pincel Oscurecer (Entintado)">🌑</button>
+      <button class="rail-btn rail-erase" data-tool="erase" title="Borrador de zona y tono">🩹</button>
+      <div class="rail-sep"></div>
+      <button id="btnUndoMask" class="rail-btn" type="button" disabled title="Deshacer pincel / varita (Ctrl+Z)">↶</button>
+      <button id="btnClearMask" class="rail-btn" type="button" disabled title="Limpiar zonas y retoques">🗑</button>
+    </aside>
+
+    <!-- CENTRO: TAPIZ PROTAGONISTA -->
+    <section class="viewport-area">
+      <div id="canvasStage" class="canvas-stage paper-mode tool-pan">
+        <div id="mirrorBanner" class="floating-banner banner-cyan" hidden>⇄ VISTA ESPEJADA (MATRIZ TÓRCULO)</div>
+        <div id="pickCenterBanner" class="floating-banner banner-orange" hidden>⊕ Haz clic sobre la imagen para fijar el centro (Esc cancelar)</div>
+        <div id="zonePaintBanner" class="floating-banner banner-dark" hidden></div>
+
+        <div id="emptyState" class="empty-state">
+          <div class="empty-glyph">✦</div>
+          <h2>BuriLáser</h2>
+          <p>Arrastra tu imagen aquí, pulsa <code>Ctrl+V</code> o elige una imagen de prueba:</p>
+          <div class="empty-actions">
+            <button id="btnEmptyPick" class="btn btn-primary" type="button">⬆ Seleccionar archivo</button>
+          </div>
+          <div id="emptyDemoGrid" class="demo-grid demo-grid-4"></div>
+        </div>
+
+        <div id="svgPreviewWrapper" class="preview-wrapper" hidden>
+          <canvas id="previewCanvas"></canvas>
+          <canvas id="overlayMaskCanvas" class="overlay-mask-canvas"></canvas>
+        </div>
+
+        <div id="busyOverlay" class="busy-overlay" hidden>
+          <div class="spinner"></div>
+          <span id="busyText">Procesando…</span>
+        </div>
+
+        <!-- PÍLDORA FLOTANTE DE ESTADÍSTICAS (ESQUINA INFERIOR IZQUIERDA) -->
+        <div class="hud-stats" id="hudStats">
+          <span class="dot dot-ok" id="rpiDot"></span>
+          <span id="rpiStatusText">Sin imagen</span>
+          <span class="hud-sep">·</span>
+          <span><strong id="statPaths">0</strong> trazos</span>
+          <span class="hud-sep">·</span>
+          <span><strong id="statNodes">0</strong> nodos</span>
+          <span class="hud-sep">·</span>
+          <strong id="statSize">0 KB</strong>
+        </div>
+
+        <!-- PÍLDORA FLOTANTE DE ZOOM Y VISTA (ABAJO CENTRO) -->
+        <div class="hud-zoom">
+          <label class="hud-check" title="Vista borrador rápida (desactiva para máxima nitidez)">
+            <input type="checkbox" id="turboMode" />
+            <span>⚡ Turbo</span>
+          </label>
+          <label class="hud-check">
+            <input type="checkbox" id="paperBg" checked />
+            <span>Papel</span>
+          </label>
+          <label class="hud-check" id="splitControl" hidden>
+            <span>Cortina</span>
+            <input type="range" id="splitPos" min="0" max="100" value="50" class="mini-range" />
+          </label>
+          <div class="hud-vsep"></div>
+          <button id="btnZoomOut" class="hud-btn" title="Alejar">−</button>
+          <span id="zoomLabel" class="zoom-label">100%</span>
+          <button id="btnZoomIn" class="hud-btn" title="Acercar (hasta 1000%)">+</button>
+          <button id="btnZoom500" class="hud-btn hud-btn-txt" title="Ampliar al 500%">500%</button>
+          <button id="btnZoom1000" class="hud-btn hud-btn-txt" title="Ampliar al 1000%">1000%</button>
+          <button id="btnZoomReset" class="hud-btn" title="Ajustar al 100%">⟳</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL LATERAL ÚNICO CON 4 PESTAÑAS LIMPIAS (COLAPSABLE) -->
+    <aside class="inspector-panel" id="inspectorPanel">
+      <nav class="inspector-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="capas" type="button">📐 Capas</button>
+        <button class="tab-btn" data-tab="zonas" type="button">🎨 Zonas</button>
+        <button class="tab-btn" data-tab="caos" type="button">🖐️ Caos</button>
+        <button class="tab-btn" data-tab="tono" type="button">🎚️ Tono</button>
+        <button class="tab-btn" data-tab="imagen" type="button">📁 Imagen</button>
+      </nav>
+
+      <!-- PESTAÑA 1: CAPAS, PRESETS Y TRICROMÍA -->
+      <div class="tab-pane active" id="tab-capas">
+        <div class="pane-sticky">
+          <div class="preset-bar">
+            <select id="presetSelect" aria-label="Cargar preset de grabado">
+              <optgroup label="Grabado Calcográfico Clásico">
+                <option value="talla_modulada" selected>Talla Modulada Continua (Buril sin cortes)</option>
+                <option value="negro_absoluto_hd">Talla dulce HD + Negro Absoluto (8 pasadas)</option>
+                <option value="calco_torculo">Calco Fiel para Tórculo (Dibujo a Tinta / EDT)</option>
+                <option value="taller_zonas">Taller por Zonas (Puntillismo + Reserva + Aguafuerte)</option>
+                <option value="trazos_reales_estampa">Trazos Reales (Centerline) + Puntillismo Fondo</option>
+                <option value="policromia_3colores">Separación 3 Colores (3 Planchas Tricromía)</option>
+                <option value="cruzado_adaptativo">Cruzado Progresivo Adaptativo + Aguja</option>
+                <option value="aguafuerte_clasico">Aguafuerte + Aguatinta Clásico (6 pasadas)</option>
+                <option value="flow_xilografia">Líneas de Flujo / Talla Orgánica</option>
+                <option value="guilloche_billete">Guilloché / Grabado de Billete</option>
+                <option value="mezzotinta_negra">Manera Negra / Mezzotinta</option>
+                <option value="circulos_halo">Halo Concéntrico (Claude Mellan)</option>
+              </optgroup>
+              <optgroup label="Punteado y Punzones">
+                <option value="punteado_laser">Punteado Láser (11 Puntas / Trama Estocástica)</option>
+                <option value="bluenoise_puro">Puntillismo Blue-Noise (Aguatinta orgánica)</option>
+                <option value="circulos_multianillo">Imagen a base de Círculos Multi-Anillo</option>
+                <option value="microespiral_circulos">Círculos Micro-Espiral continua</option>
+              </optgroup>
+              <optgroup label="Arte Generativo y Rectas Superpuestas">
+                <option value="hilorama_clasico">Rectas Superpuestas HD (Miles de líneas)</option>
+                <option value="hilorama_tricolor">Rectas Superpuestas Tricromía (3 Planchas)</option>
+                <option value="tsp_trazo_unico">Línea Continua Única (TSP · 1 Trazo)</option>
+                <option value="malla_voronoi">Malla Delaunay / Voronoi Tonal</option>
+                <option value="garabato_continuo">Garabato Continuo (Punta Seca Libre)</option>
+                <option value="curva_hilbert">Curva de Hilbert Adaptativa (Sin cruces)</option>
+              </optgroup>
+            </select>
+            <button id="btnAddLayer" class="btn btn-accent" type="button">+ Capa</button>
+          </div>
+
+          <!-- CONTROL RÁPIDO DE PASADAS PARA TALLA DULCE HD (BASE 8, CONFIGURABLE 3-12) -->
+          <div id="tallaPassesBox" class="talla-passes-box">
+            <label class="slider-field" style="margin:0;">
+              <div class="slider-head">
+                <span>Pasadas Talla Dulce HD</span>
+                <output id="valTallaPasses">8 pasadas</output>
+              </div>
+              <input type="range" id="tallaPassesCount" min="3" max="12" step="1" value="8" />
+            </label>
+          </div>
+
+          <!-- PANEL TRICROMÍA 3 PLANCHAS -->
+          <div id="tricolorBox" class="tricolor-box" hidden>
+            <div class="tricolor-head">
+              <span>🎨 Tintas de las 3 planchas</span>
+              <label class="checkbox-row compact">
+                <input type="checkbox" id="inkMultiplyMode" checked />
+                <span>Mezcla real</span>
+              </label>
+            </div>
+            <div class="tricolor-pickers">
+              <label class="ink-chip"><input type="color" id="inkColor1" value="#009fd4" /><span>Plancha 1</span></label>
+              <label class="ink-chip"><input type="color" id="inkColor2" value="#d61f69" /><span>Plancha 2</span></label>
+              <label class="ink-chip"><input type="color" id="inkColor3" value="#e8b900" /><span>Plancha 3</span></label>
+            </div>
+            <div class="tricolor-presets">
+              <button type="button" class="btn-mini tc-preset" data-c1="#00a6d6" data-c2="#d6006e" data-c3="#f0c400">CMY Clásico</button>
+              <button type="button" class="btn-mini tc-preset" data-c1="#164e70" data-c2="#a81c36" data-c3="#d49a1a">Calcográfico</button>
+              <button type="button" class="btn-mini tc-preset" data-c1="#0078bf" data-c2="#ff48b0" data-c3="#ffe800">Risografía</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="layersList" class="layers-list"></div>
+      </div>
+
+      <!-- PESTAÑA 2: TALLER DE ZONAS Y PINCELES -->
+      <div class="tab-pane" id="tab-zonas">
+        <section class="card">
+          <h3>Pincel y Varita</h3>
+          <label class="slider-field">
+            <div class="slider-head"><span>Tamaño del pincel</span><output id="valBrushSize">26 px</output></div>
+            <input type="range" id="brushSize" min="6" max="80" value="26" />
+          </label>
+          <label class="slider-field">
+            <div class="slider-head"><span>Tolerancia de Varita / Auto-Fondo</span><output id="valWandTol">18%</output></div>
+            <input type="range" id="wandTol" min="4" max="45" value="18" />
+          </label>
+
+          <div class="check-group" style="margin-bottom:10px;">
+            <label class="checkbox-row">
+              <input type="checkbox" id="wholeStrokeMode" checked />
+              <span>🔒 Trazos enteros (no cortar a mitad)</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="showZoneTint" checked />
+              <span>👁 Mostrar tinte de zonas sobre el tapiz</span>
+            </label>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnAutoBg" class="btn btn-cyan" type="button" disabled>✨ Auto-Fondo</button>
+            <button id="btnInvertBg" class="btn btn-secondary" type="button" disabled>⇄ Invertir A↔C</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3>Modificar Zona Activa</h3>
+          <label class="field" style="margin-bottom:8px;">
+            <span>Zona objetivo</span>
+            <select id="activeZoneTarget">
+              <option value="1">Zona A · Fondo (Cian)</option>
+              <option value="2">Zona B · Reserva (Ámbar)</option>
+              <option value="3">Zona C · Principal (Violeta)</option>
+            </select>
+          </label>
+
+          <label class="slider-field">
+            <div class="slider-head"><span>☀️ Aclarar / 🌑 Oscurecer zona</span><output id="valZoneLight">0</output></div>
+            <input type="range" id="zoneLightAdj" min="-60" max="60" value="0" />
+          </label>
+
+          <label class="slider-field">
+            <div class="slider-head"><span>◐ Contraste local de zona</span><output id="valZoneContrast">0</output></div>
+            <input type="range" id="zoneContrastAdj" min="-50" max="50" value="0" />
+          </label>
+
+          <label class="field" style="margin-top:8px;">
+            <span>Aplicar estilo vectorial a esta zona</span>
+            <div class="preset-bar">
+              <select id="zoneStylePreset">
+                <option value="ink_intaglio">1. Calco Fiel para Tórculo (EDT + Eje Medial)</option>
+                <option value="laser_dots">2. Punteado Láser (Solo Puntos)</option>
+                <option value="ink_ridges">3. Extractor Trazos Reales (Centerline)</option>
+                <option value="bluenoise">4. Puntillismo Blue-Noise (Aguatinta)</option>
+                <option value="variable_engraving">5. Talla Modulada Continua (Buril)</option>
+                <option value="cross_adaptive">6. Cruzado Progresivo Adaptativo</option>
+                <option value="etching">7. Aguafuerte orgánico</option>
+                <option value="aquatint">8. Aguatinta veladura</option>
+                <option value="edges">9. Dibujo de Aguja (Bordes)</option>
+                <option value="lines">10. Buril / Líneas paralelas</option>
+                <option value="multiring">11. Círculos Multi-Anillo</option>
+                <option value="cellspiral">12. Micro-Espiral por celda</option>
+                <option value="circles">13. Círculos concéntricos (Halo)</option>
+                <option value="spiral">14. Espiral continua global</option>
+                <option value="flow">15. Líneas de Flujo</option>
+                <option value="guilloche">16. Guilloché (Onda modulada)</option>
+                <option value="mezzotint">17. Manera Negra / Mezzotinta</option>
+                <option value="waves">18. Ondas sinusoidales</option>
+                <option value="contours">19. Contornos / Topografía</option>
+                <option value="hilorama">20. Rectas Superpuestas / Hilorama</option>
+                <option value="tsp_one_line">21. Línea Continua Única (TSP)</option>
+                <option value="voronoi_net">22. Malla Delaunay / Voronoi</option>
+                <option value="scribble_walk">23. Garabato Continuo (Punta Seca)</option>
+                <option value="hilbert_peano">24. Curva de Hilbert Adaptativa</option>
+                <option value="none">Solo blanco (no grabar)</option>
+              </select>
+              <button id="btnApplyStyleToZone" class="btn btn-accent" type="button">Aplicar</button>
+            </div>
+          </label>
+        </section>
+      </div>
+
+      <!-- PESTAÑA 3: MOTOR DE CAOS Y GESTO HUMANO (UNIVERSAL PARA LOS 24 ESTILOS) -->
+      <div class="tab-pane" id="tab-caos">
+        <section class="card">
+          <h3>Gesto Humano · La Mano del Grabador</h3>
+          <label class="checkbox-row" style="margin-bottom:10px;">
+            <input type="checkbox" id="chaosEnabled" />
+            <span><strong>Activar Caos / Gesto Humano</strong> (afecta a todas las capas activas)</span>
+          </label>
+
+          <div class="chaos-presets" style="margin-bottom:12px;">
+            <button type="button" class="btn-mini chaos-preset-btn active" data-chaos="machine">Máquina (0%)</button>
+            <button type="button" class="btn-mini chaos-preset-btn" data-chaos="subtle">Buril sutil</button>
+            <button type="button" class="btn-mini chaos-preset-btn" data-chaos="hand">Aguafuerte</button>
+            <button type="button" class="btn-mini chaos-preset-btn" data-chaos="expressive">Punta seca</button>
+          </div>
+
+          <label class="slider-field">
+            <div class="slider-head"><span>Irregularidad de espaciado</span><output id="valChaosDrift">0.00 mm</output></div>
+            <input type="range" id="chaosDrift" min="0" max="1.20" step="0.01" value="0" />
+          </label>
+
+          <label class="slider-field">
+            <div class="slider-head"><span>Pulso / Temblor de mano</span><output id="valChaosTremor">0.00 mm</output></div>
+            <input type="range" id="chaosTremor" min="0" max="0.60" step="0.01" value="0" />
+          </label>
+
+          <label class="slider-field">
+            <div class="slider-head"><span>Inicio / Final impreciso (sobrepaso)</span><output id="valChaosOvershoot">0.00 mm</output></div>
+            <input type="range" id="chaosOvershoot" min="0" max="2.50" step="0.05" value="0" />
+          </label>
+
+          <label class="slider-field">
+            <div class="slider-head"><span>Deriva angular de muñeca</span><output id="valChaosAngle">0.0°</output></div>
+            <input type="range" id="chaosAngle" min="0" max="10.0" step="0.1" value="0" />
+          </label>
+
+          <label class="slider-field">
+            <div class="slider-head"><span>Fatiga y saltos de aguja</span><output id="valChaosFatigue">0%</output></div>
+            <input type="range" id="chaosFatigue" min="0" max="60" step="1" value="0" />
+          </label>
+        </section>
+
+        <section class="card">
+          <h3>Semilla de Variación</h3>
+          <label class="slider-field">
+            <div class="slider-head"><span>Semilla (determinista al exportar)</span><output id="valChaosSeed">42</output></div>
+            <input type="range" id="chaosSeed" min="1" max="999" step="1" value="42" />
+          </label>
+          <div class="btn-row">
+            <button id="btnChaosReseed" class="btn btn-secondary" type="button">🎲 Nueva mano</button>
+            <button id="btnChaosReset" class="btn btn-secondary" type="button">↺ Cero (CNC)</button>
+          </div>
+          <p class="hint" style="margin-top:8px;">Consejo: puedes excluir cualquier capa individual (p. ej. tipografía o marco) pulsando el botón <strong>🖐</strong> en la cabecera de esa capa.</p>
+        </section>
+      </div>
+
+      <!-- PESTAÑA 4: PRE-PROCESADO, HISTOGRAMA Y NIVELES -->
+      <div class="tab-pane" id="tab-tono">
+        <section class="card">
+          <h3>Histograma y limpieza</h3>
+          <div class="histogram-box">
+            <canvas id="histCanvas" width="290" height="62"></canvas>
+            <div class="hist-legend"><span>Blanco 0%</span><span>Umbrales capas</span><span>Negro 100%</span></div>
+          </div>
+
+          <label class="slider-field">
+            <div class="slider-head"><span>Limpieza Bilateral (conserva bordes)</span><output id="valBilateral">25</output></div>
+            <input type="range" id="bilateral" min="0" max="100" value="25" />
+          </label>
+          <label class="slider-field">
+            <div class="slider-head"><span>Micro-contraste local (CLAHE)</span><output id="valClahe">20</output></div>
+            <input type="range" id="clahe" min="0" max="100" value="20" />
+          </label>
+          <label class="slider-field">
+            <div class="slider-head"><span>Punto blanco (limpiar fondo)</span><output id="valWhitePt">95%</output></div>
+            <input type="range" id="whitePoint" min="60" max="100" value="95" />
+          </label>
+          <label class="slider-field">
+            <div class="slider-head"><span>Punto negro (forzar negros)</span><output id="valBlackPt">5%</output></div>
+            <input type="range" id="blackPoint" min="0" max="45" value="5" />
+          </label>
+          <label class="slider-field">
+            <div class="slider-head"><span>Contraste</span><output id="valContrast">18</output></div>
+            <input type="range" id="contrast" min="-60" max="90" value="18" />
+          </label>
+          <label class="slider-field">
+            <div class="slider-head"><span>Gamma tonal</span><output id="valGamma">1.00</output></div>
+            <input type="range" id="gamma" min="0.4" max="2.4" step="0.05" value="1.0" />
+          </label>
+          <label class="slider-field">
+            <div class="slider-head"><span>Enfoque (nitidez)</span><output id="valSharpen">45</output></div>
+            <input type="range" id="sharpen" min="0" max="100" value="45" />
+          </label>
+          <label class="slider-field">
+            <div class="slider-head"><span>Suavizar grano / bokeh</span><output id="valBlur">0</output></div>
+            <input type="range" id="blur" min="0" max="4" step="1" value="0" />
+          </label>
+          <label class="slider-field">
+            <div class="slider-head"><span>Recortar márgenes (%)</span><output id="valCrop">0%</output></div>
+            <input type="range" id="cropMargin" min="0" max="20" step="1" value="0" />
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="invertImg" />
+            <span>Invertir imagen (negativo)</span>
+          </label>
+        </section>
+      </div>
+
+      <!-- PESTAÑA 4: IMAGEN, FORMATO MM, LÁSER Y RECETAS -->
+      <div class="tab-pane" id="tab-imagen">
+        <section class="card">
+          <h3>Imagen origen</h3>
+          <div id="dropZone" class="dropzone" tabindex="0">
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/svg+xml,.svg" hidden />
+            <div class="dropzone-icon">⬆</div>
+            <p class="dropzone-title">Arrastra JPG, PNG o SVG aquí</p>
+            <p class="dropzone-sub">clic para elegir o <code>Ctrl+V</code> para pegar</p>
+            <p id="fileMeta" class="file-meta"></p>
+          </div>
+          <h4 class="sub-heading">Imágenes de prueba</h4>
+          <div id="panelDemoGrid" class="demo-grid demo-grid-2"></div>
+        </section>
+
+        <section class="card">
+          <h3>Tamaño físico (mm)</h3>
+          <div class="preset-row">
+            <button class="chip active" data-w="150" data-h="225">150×225</button>
+            <button class="chip" data-w="210" data-h="297">A4</button>
+            <button class="chip" data-w="148" data-h="210">A5</button>
+            <button class="chip" data-w="100" data-h="100">100×100</button>
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <label class="field"><span>Ancho (mm)</span><input type="number" id="widthMm" value="150" min="10" max="600" step="1" /></label>
+            <label class="field"><span>Alto (mm)</span><input type="number" id="heightMm" value="225" min="10" max="600" step="1" /></label>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="keepAspect" checked />
+            <span>Mantener proporción dentro del marco</span>
+          </label>
+        </section>
+
+        <section class="card">
+          <h3>Láser, Tórculo y Recetas</h3>
+          <label class="slider-field">
+            <div class="slider-head"><span>Simplificación nodos RDP (mm)</span><output id="valRdp">0.035 mm</output></div>
+            <input type="range" id="rdpTolerance" min="0" max="0.12" step="0.005" value="0.035" />
+          </label>
+          <div class="check-group" style="margin-bottom:10px;">
+            <label class="checkbox-row">
+              <input type="checkbox" id="autoMirrorExport" checked />
+              <span>Auto-espejar SVGs al exportar (tórculo)</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="includeRegBorder" checked />
+              <span>Incluir marco de registro exterior</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="optimizePaths" checked />
+              <span>Optimizar recorrido láser al exportar</span>
+            </label>
+          </div>
+          <div class="btn-row">
+            <button id="btnSaveJson" class="btn btn-secondary" type="button">💾 Guardar receta</button>
+            <button id="btnLoadJson" class="btn btn-secondary" type="button">📂 Cargar receta</button>
+            <input type="file" id="jsonInput" accept=".json,application/json" hidden />
+          </div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-left">
+      Realizado por <strong>Miguel Alcaide</strong> como parte del proyecto de investigación
+      <a href="https://grabadolaser.uma.es" target="_blank" rel="noopener noreferrer">https://grabadolaser.uma.es</a>
+    </div>
+    <div class="footer-right">
+      Desarrollado con <span class="footer-badge">Vibe Coding en Antigravity</span>
+    </div>
+  </footer>
+
+  <template id="layerCardTemplate">
+    <article class="layer-card">
+      <div class="layer-head">
+        <button class="btn-fold" title="Plegar / desplegar ajustes" type="button">▾</button>
+        <button class="btn-eye" title="Mostrar / ocultar capa" type="button">👁</button>
+        <button class="btn-solo" title="Aislar solo esta capa (Solo)" type="button">S</button>
+        <button class="btn-chaos-layer active" title="Aplicar / excluir Gesto Humano (Caos) en esta capa" type="button">🖐</button>
+        <input type="color" class="layer-color" title="Color de trazo" />
+        <input type="text" class="layer-name" value="Pasada" />
+        <div class="layer-head-actions">
+          <button class="btn-mini btn-dl-single" title="Descargar solo esta capa como SVG" type="button">⬇</button>
+          <button class="btn-mini btn-dup" title="Duplicar capa" type="button">⧉</button>
+          <button class="btn-mini btn-del" title="Eliminar capa" type="button">✕</button>
+        </div>
+      </div>
+
+      <div class="layer-body">
+        <div class="grid-2" style="margin-bottom:6px;">
+          <label class="field">
+            <span>Zona (Trazo entero)</span>
+            <select class="layer-zone">
+              <option value="all">Toda la imagen</option>
+              <option value="bg">Zona A · Fondo (Cian)</option>
+              <option value="face">Zona B · Reserva (Ámbar)</option>
+              <option value="garment">Zona C · Principal (Violeta)</option>
+              <option value="subject">Todo menos Zona A</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Canal</span>
+            <select class="layer-channel">
+              <option value="luma">B/N Luminosidad</option>
+              <option value="ink1">Plancha 1 (Tinta 1)</option>
+              <option value="ink2">Plancha 2 (Tinta 2)</option>
+              <option value="ink3">Plancha 3 (Tinta 3)</option>
+              <option value="red">Solo Rojos</option>
+              <option value="ochre">Solo Ocres</option>
+              <option value="blue">Solo Azules</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field" style="margin-bottom:6px;">
+          <span>Estilo de grabado</span>
+          <select class="layer-pattern">
+            <option value="ink_intaglio">1. Calco Fiel para Tórculo (EDT + Eje Medial)</option>
+            <option value="laser_dots">2. Punteado Láser (Solo Puntos)</option>
+            <option value="ink_ridges">3. Extractor Trazos Reales (Centerline)</option>
+            <option value="bluenoise">4. Puntillismo Blue-Noise (Aguatinta)</option>
+            <option value="variable_engraving">5. Talla Modulada Continua (Buril)</option>
+            <option value="cross_adaptive">6. Cruzado Progresivo Adaptativo</option>
+            <option value="etching">7. Aguafuerte orgánico</option>
+            <option value="aquatint">8. Aguatinta veladura</option>
+            <option value="edges">9. Dibujo de Aguja (Bordes)</option>
+            <option value="lines">10. Buril / Líneas paralelas</option>
+            <option value="multiring">11. Círculos Multi-Anillo</option>
+            <option value="cellspiral">12. Micro-Espiral por celda</option>
+            <option value="circles">13. Círculos concéntricos (Halo)</option>
+            <option value="spiral">14. Espiral continua global</option>
+            <option value="flow">15. Líneas de Flujo</option>
+            <option value="guilloche">16. Guilloché (Onda modulada)</option>
+            <option value="mezzotint">17. Manera Negra / Mezzotinta</option>
+            <option value="waves">18. Ondas sinusoidales</option>
+            <option value="contours">19. Contornos / Topografía</option>
+            <optgroup label="Arte Generativo y Rectas Superpuestas">
+              <option value="hilorama">20. Rectas Superpuestas / Hilorama</option>
+              <option value="tsp_one_line">21. Línea Continua Única (TSP)</option>
+              <option value="voronoi_net">22. Malla Delaunay / Voronoi</option>
+              <option value="scribble_walk">23. Garabato Continuo (Punta Seca)</option>
+              <option value="hilbert_peano">24. Curva de Hilbert Adaptativa</option>
+            </optgroup>
+          </select>
+        </label>
+
+        <div class="grid-2">
+          <label class="slider-field compact-slider">
+            <div class="slider-head"><span>Desde</span><output class="out-min">30%</output></div>
+            <input type="range" class="layer-min" min="3" max="96" step="1" value="30" />
+          </label>
+          <label class="slider-field compact-slider">
+            <div class="slider-head"><span>Hasta</span><output class="out-max">100%</output></div>
+            <input type="range" class="layer-max" min="10" max="100" step="1" value="100" />
+          </label>
+        </div>
+
+        <label class="slider-field compact-slider param-spacing-row" style="margin-bottom:6px;">
+          <div class="slider-head"><span>Espaciado</span><output class="out-spacing">0.50 mm</output></div>
+          <input type="range" class="layer-spacing" min="0.01" max="2.0" step="0.01" value="0.50" />
+        </label>
+
+        <div class="grid-2" style="align-items:end;margin-bottom:6px;">
+          <label class="field">
+            <span>Pasadas</span>
+            <select class="layer-passes">
+              <option value="1">1×</option>
+              <option value="2">2× (doble)</option>
+              <option value="3">3× (profundo)</option>
+              <option value="4">4×</option>
+              <option value="5">5× (máx.)</option>
+            </select>
+          </label>
+          <div style="font-size:10px;color:var(--muted);padding-bottom:6px;text-align:right;">
+            Rueda: ajuste fino · Shift: ×5
+          </div>
+        </div>
+
+        <div class="param-dots-row" hidden>
+          <label class="field" style="margin-bottom:6px;">
+            <span>Tipo de punta / punzón</span>
+            <select class="layer-dottip">
+              <option value="dot">• Punto puro (micro-pulso)</option>
+              <option value="dash">- Guión / Trazo corto</option>
+              <option value="plus">+ Cruz ortogonal (+)</option>
+              <option value="cross">× Aspa diagonal (×)</option>
+              <option value="asterisk">✶ Estrella / Asterisco (6 puntas)</option>
+              <option value="star5">☆ Estrella cerrada (5 puntas)</option>
+              <option value="triangle">△ Triángulo</option>
+              <option value="square">□ Cuadrado</option>
+              <option value="diamond">◇ Rombo calcográfico</option>
+              <option value="chevron">∨ Chevrón / Escama</option>
+              <option value="mix">✦ Mixto orgánico (punzón libre)</option>
+            </select>
+          </label>
+          <label class="field" style="margin-bottom:6px;">
+            <span>Distribución de puntos</span>
+            <select class="layer-dotmode">
+              <option value="ordered_bayer">Trama ordenada geométrica (Bayer 8×8 · Cero caos)</option>
+              <option value="floyd">Difusión estocástica (Floyd-Steinberg)</option>
+              <option value="hex">Panal Hexagonal (60° máxima densidad)</option>
+              <option value="euler_vogel">Espiral / Filotaxis de Euler-Áurea (137,5°)</option>
+              <option value="euler_wave">Fase Compleja de Euler (e^iθ orgánico)</option>
+              <option value="r2_quasi">Cuasi-aleatorio R2 (Aguatinta isotrópica)</option>
+            </select>
+          </label>
+          <label class="checkbox-row compact" style="margin-bottom:6px;">
+            <input type="checkbox" class="layer-dotnobleed" checked />
+            <span>Sin derrame en blancos (recorte estricto)</span>
+          </label>
+          <label class="slider-field compact-slider" style="margin-bottom:6px;">
+            <div class="slider-head"><span>Error de posición (± mm)</span><output class="out-dotjitter">0.000 mm</output></div>
+            <input type="range" class="layer-dotjitter" min="0" max="0.3" step="0.001" value="0" />
+          </label>
+          <div class="param-dottip-extra">
+            <label class="slider-field compact-slider" style="margin-bottom:6px;">
+              <div class="slider-head"><span>Tamaño de punta</span><output class="out-dotsize">0.32 mm</output></div>
+              <input type="range" class="layer-dotsize" min="0.10" max="1.10" step="0.02" value="0.32" />
+            </label>
+            <label class="slider-field compact-slider" style="margin-bottom:6px;">
+              <div class="slider-head"><span>Error de rotación (±°)</span><output class="out-dotrotjitter">0°</output></div>
+              <input type="range" class="layer-dotrotjitter" min="0" max="180" step="1" value="0" />
+            </label>
+            <label class="checkbox-row compact" style="margin-bottom:6px;">
+              <input type="checkbox" class="layer-dottonescale" />
+              <span>Escalar tamaño según tono (claro → oscuro)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="param-angle-row">
+          <label class="slider-field compact-slider">
+            <div class="slider-head"><span>Ángulo</span><output class="out-angle">-42°</output></div>
+            <input type="range" class="layer-angle" min="-90" max="90" step="1" value="-42" />
+          </label>
+        </div>
+
+        <div class="param-rings-row" hidden>
+          <label class="slider-field compact-slider">
+            <div class="slider-head"><span>Anillos / vueltas máx.</span><output class="out-rings">4</output></div>
+            <input type="range" class="layer-rings" min="1" max="6" step="1" value="4" />
+          </label>
+        </div>
+
+        <div class="param-center-row" hidden>
+          <div class="center-controls">
+            <label class="slider-field compact-slider">
+              <div class="slider-head"><span>Centro X</span><output class="out-cx">50%</output></div>
+              <input type="range" class="layer-cx" min="0" max="100" step="1" value="50" />
+            </label>
+            <label class="slider-field compact-slider">
+              <div class="slider-head"><span>Centro Y</span><output class="out-cy">40%</output></div>
+              <input type="range" class="layer-cy" min="0" max="100" step="1" value="40" />
+            </label>
+            <button class="btn-mini btn-pick-center" type="button" title="Elegir centro en el tapiz">⊕</button>
+          </div>
+        </div>
+
+        <div class="param-wave-row" hidden>
+          <div class="grid-2">
+            <label class="slider-field compact-slider">
+              <div class="slider-head"><span>Amplitud</span><output class="out-amp">1.2 mm</output></div>
+              <input type="range" class="layer-amp" min="0.2" max="4.0" step="0.1" value="1.2" />
+            </label>
+            <label class="slider-field compact-slider">
+              <div class="slider-head"><span>Frecuencia</span><output class="out-freq">0.45</output></div>
+              <input type="range" class="layer-freq" min="0.08" max="1.6" step="0.02" value="0.45" />
+            </label>
+          </div>
+        </div>
+
+        <div class="param-flow-row" hidden>
+          <label class="slider-field compact-slider">
+            <div class="slider-head"><span>Longitud trazo</span><output class="out-flowlen">12 mm</output></div>
+            <input type="range" class="layer-flowlen" min="2" max="30" step="1" value="12" />
+          </label>
+        </div>
+
+        <div class="param-hilorama-row" hidden>
+          <label class="field" style="margin-bottom:6px;">
+            <span>Modo de trazado</span>
+            <select class="layer-genhilomode">
+              <option value="superpuestas" selected>Rectas Superpuestas HD (sin clavos)</option>
+              <option value="perimeter">Perímetro Clásico (borde a borde)</option>
+            </select>
+          </label>
+          <label class="checkbox-row compact" style="margin-bottom:6px;">
+            <input type="checkbox" class="layer-genunlimited" />
+            <span>Sin límite fijo (completar toda la imagen)</span>
+          </label>
+          <label class="slider-field compact-slider param-hilo-lines-row" style="margin-bottom:6px;">
+            <div class="slider-head"><span>Número de líneas</span><output class="out-genlines">12000</output></div>
+            <input type="range" class="layer-genlines" min="3500" max="28000" step="500" value="12000" />
+          </label>
+          <label class="slider-field compact-slider param-hilo-maxlen-row" style="margin-bottom:6px;">
+            <div class="slider-head"><span>Longitud máx. de recta</span><output class="out-genmaxlen">32 mm</output></div>
+            <input type="range" class="layer-genmaxlen" min="10" max="75" step="1" value="32" />
+          </label>
+          <label class="slider-field compact-slider" style="margin-bottom:6px;">
+            <div class="slider-head"><span>Peso tonal por línea (menos = más capas)</span><output class="out-genfade">0.08</output></div>
+            <input type="range" class="layer-genfade" min="0.04" max="0.16" step="0.01" value="0.08" />
+          </label>
+          <div class="param-hilo-frame-row" hidden>
+            <label class="field" style="margin-bottom:6px;">
+              <span>Bastidor (solo Perímetro)</span>
+              <select class="layer-genframe">
+                <option value="rect" selected>Cuadrado / Rectángulo (100% plancha)</option>
+                <option value="circle">Círculo</option>
+                <option value="oval">Óvalo / Elipse</option>
+              </select>
+            </label>
+            <label class="slider-field compact-slider" style="margin-bottom:6px;">
+              <div class="slider-head"><span>Puntos de anclaje</span><output class="out-gennails">280</output></div>
+              <input type="range" class="layer-gennails" min="80" max="360" step="10" value="280" />
+            </label>
+          </div>
+        </div>
+
+        <div class="param-voronoi-row" hidden>
+          <label class="field" style="margin-bottom:6px;">
+            <span>Tipo de red geométrica</span>
+            <select class="layer-gensubmode">
+              <option value="delaunay">Triangulación Delaunay (facetas)</option>
+              <option value="voronoi">Celdas Voronoi (malla celular)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="param-hilbert-row" hidden>
+          <label class="slider-field compact-slider" style="margin-bottom:6px;">
+            <div class="slider-head"><span>Orden Hilbert (resolución real)</span><output class="out-gendepth">9 (512×512)</output></div>
+            <input type="range" class="layer-gendepth" min="7" max="10" step="1" value="9" />
+          </label>
+          <label class="slider-field compact-slider" style="margin-bottom:6px;">
+            <div class="slider-head"><span>Densidad tonal Hilbert</span><output class="out-genhilbbias">65%</output></div>
+            <input type="range" class="layer-genhilbbias" min="25" max="100" step="5" value="65" />
+          </label>
+        </div>
+
+        <div class="layer-meta">
+          <span class="meta-stats">0 trazos · 0 KB</span>
+          <span class="meta-rpi">RPi3 OK</span>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="demos.js"></script>
+  <script src="zonePaint.js"></script>
+  <script src="generativeEngine.js"></script>
+  <script src="chaosEngine.js"></script>
+  <script src="vectorEngine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

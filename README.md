@@ -11,11 +11,11 @@
 
 En este ensayo se analizan dos casos contemporáneos de **hibridación del software** (posteriores a *El software toma el mando*, 2013) desde la perspectiva de Lev Manovich, diferenciando la *remezcla profunda* frente a la simple suma multimedia o la remediación. Ambos casos muestran dos direcciones complementarias de cómo el software transforma técnicas gráficas tradicionales: hacia el soporte físico (Caso 1) y hacia el espacio paramétrico reactivo (Caso 2).
 
-## Re-descubriendo la hibridación: Caso 1 — Grabado artístico asistido por láser (`Inkscape` + `Beam Studio` + Tórculo)
+## Re-descubriendo la hibridación: Caso 1 — Grabado artístico asistido por láser (`BuriLáser` + `Beam Studio` + Tórculo)
 
-- **Qué se hibrida:** Diseño vectorial abierto (`Inkscape`), interfaz híbrida con visión por cámara, algoritmos de tramado (*dithering*) y control láser CO₂ (`Beam Studio`) sobre matriz de **metacrilato (PMMA 2–3 mm)**, culminando en **grabado en hueco (calcografía)** y estampación tradicional en tórculo.
-- **Por qué es hibridación:** No es impresión digital ni imitación manual de un buril; el software traduce valores tonales en micro-surcos físicos que después retienen la tinta en el tórculo.
-- **Desarrollo práctico:** Creación de una obra física original de tema *«Memoria»* para el concurso internacional *Miniprint 2027 MEMORIA* (que prohíbe expresamente la impresión digital).
+- **Qué se hibrida:** Software de vectorización calcográfica desarrollado a medida (**BuriLáser**), algoritmos de tramado vectorial puro (`fill="none"`) con variación orgánica controlada, control láser CO₂ (`Beam Studio`) sobre matriz de **metacrilato (PMMA 2–3 mm)**, corte láser y **estampación tradicional en tórculo**.
+- **Por qué es hibridación:** No es impresión digital ni imitación manual de un buril; el software traduce valores tonales en micro-surcos físicos que después retienen la tinta y se mezclan manualmente en el tórculo.
+- **Desarrollo práctico:** Creación de la estampa física original *«M.E.M.O.R.I.A.»* para el concurso internacional *Miniprint 2027 MEMORIA* (que prohíbe expresamente la impresión digital). El detalle técnico y las matrices del proceso se documentan en [Miniprint_2027_MEMORIA/](Miniprint_2027_MEMORIA/README.md).
 
 ## Re-descubriendo la hibridación: Caso 2 — Tipografía variable generativa y reactiva (`OpenType Variable Fonts` + CSS/JS)
 
