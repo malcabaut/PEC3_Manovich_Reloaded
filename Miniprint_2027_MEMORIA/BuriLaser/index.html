@@ -7,6 +7,27 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- AVISO PARA PANTALLAS PEQUEÑAS (< 900 px) -->
+  <div id="mobileGateOverlay" class="mobile-gate" role="dialog" aria-modal="true" aria-labelledby="mobileGateTitle">
+    <div class="mobile-gate-card">
+      <div class="mobile-gate-brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <span>BuriLáser · grabadolaser.uma.es</span>
+      </div>
+      <div class="mobile-gate-icon" aria-hidden="true">🖥️</div>
+      <h2 id="mobileGateTitle">Abre BuriLáser en una pantalla más grande</h2>
+      <p>
+        Este taller de grabado vectorial y calibración láser está diseñado para
+        <strong>ordenador o tablet en horizontal</strong> (mínimo <code>900 px</code> de ancho)
+        para poder trabajar con el tapiz, las capas y los controles de precisión.
+      </p>
+      <div class="mobile-gate-actions">
+        <a class="btn btn-primary" href="../">Volver a documentación</a>
+        <button id="btnMobileBypass" class="btn btn-secondary" type="button">Continuar de todos modos</button>
+      </div>
+    </div>
+  </div>
+
   <!-- BARRA SUPERIOR ÚNICA Y LIMPIA -->
   <header class="topbar">
     <div class="brand">

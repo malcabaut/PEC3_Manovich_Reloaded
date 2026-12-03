@@ -2094,7 +2094,11 @@
   const btnToggleInspector = $("btnToggleInspector");
   const btnToggleFocus = $("btnToggleFocus");
   const btnEmptyPick = $("btnEmptyPick");
+  const btnMobileBypass = $("btnMobileBypass");
 
+  if (btnMobileBypass) btnMobileBypass.addEventListener("click", () => {
+    document.body.classList.add("mobile-gate-bypass");
+  });
   if (btnEmptyPick) btnEmptyPick.addEventListener("click", () => fileInput.click());
   initDemoGalleries();
 
