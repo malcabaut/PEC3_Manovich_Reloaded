@@ -5,7 +5,9 @@
 **Autor:** Miguel Alcaide Bautista  
 **Fecha:** Noviembre 2026
 
-![Cultura Digital](https://miro.medium.com/max/1400/0*9PyyNvrO2PcD3KuU.png)
+<p align="center">
+  <img src="Miniprint_2027_MEMORIA/matricesV5/00_Maestro_VistaPrevia_SinEspejar.svg" alt="M.E.M.O.R.I.A. — Vista previa vectorial final (matricesV5)" width="420" />
+</p>
 
 ## Planteamiento
 
@@ -32,4 +34,7 @@ En este ensayo se analizan dos casos contemporáneos de **hibridación del softw
 
 ----
 
-Licencia: Material Creative Commons desarrollado bajo licencia CC BY-SA 4.0. Imágenes CC BY [Tubik studio](https://blog.tubikstudio.com/how-to-create-original-flat-illustrations-designers-tips/)
+**Licencia Dual (Ensayo, Software y Obra):**
+- **Ensayo y documentación:** [Creative Commons Atribución-CompartirIgual 4.0 Internacional (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/deed.es).
+- **Software (`BuriLáser`):** Licencia abierta [**MIT**](https://opensource.org/licenses/MIT) (libre uso, estudio y modificación manteniendo atribución al autor).
+- **Obra artística y matrices (`M.E.M.O.R.I.A.`):** [Creative Commons Atribución-NoComercial-CompartirIgual 4.0 (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es) *(derechos de autor reservados para la edición física del certamen Miniprint 2027)*.
