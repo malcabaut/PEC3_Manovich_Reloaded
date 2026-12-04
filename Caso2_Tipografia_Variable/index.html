@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caso 2 — Tipografía Variable Generativa y Reactiva | PEC3 Manovich</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Fuentes de imprenta clásica (fijas) y OpenType Variable Fonts (Fraunces + Roboto Flex) -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,SOFT,WONK,wght@9..144,0..100,0..1,100..900&family=IM+Fell+English:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Roboto+Flex:opsz,slnt,wdth,wght@8..144,-10..0,25..151,100..1000&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="back-link" href="../">&larr; Volver al ensayo PEC3</a>
+      <span class="badge-case">Caso 2 · Hibridación del Software (Manovich)</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <p class="eyebrow">Del tipo móvil de plomo al espacio paramétrico reactivo</p>
+      <h1>Tipografía variable generativa y reactiva</h1>
+      <p class="lead">
+        ¿Por qué una <strong>OpenType Variable Font</strong> conectada a <code>CSS</code> y <code>JavaScript</code>
+        no es una simple <em>remediación</em> de la imprenta, sino un caso de <strong>hibridación profunda</strong>?
+        Experimenta en directo cómo la letra deja de ser un bloque fijo para convertirse en una función matemática viva.
+      </p>
+    </section>
+
+    <!-- Línea evolutiva -->
+    <section class="timeline" aria-label="Evolución histórica de la tipografía">
+      <article class="stage-card stage-lead">
+        <span class="stage-year">1450 · Materia fija</span>
+        <h2>Imprenta de tipos móviles</h2>
+        <p>
+          En el taller de Gutenberg cada letra era un <strong>bloque de plomo rígido</strong>. Cambiar de tamaño,
+          grosor o estilo obligaba a fundir punzones y matrices físicas independientes en el chibalete.
+        </p>
+      </article>
+      <article class="stage-card stage-remed">
+        <span class="stage-year">1984 · Remediación</span>
+        <h2>Fuente digital estática (<code>.ttf</code>)</h2>
+        <p>
+          PostScript y TrueType digitalizaron la caja del cajista sin romper su lógica: archivos cerrados y separados
+          (<code>Regular.ttf</code>, <code>Bold.ttf</code>, <code>Italic.ttf</code>) sin estados intermedios.
+        </p>
+      </article>
+      <article class="stage-card stage-hybrid">
+        <span class="stage-year">2016+ · Hibridación profunda</span>
+        <h2>Variable Font (<code>fvar/gvar</code>) + CSS/JS</h2>
+        <p>
+          Cruza <strong>anatomía editorial</strong>, <strong>interpolación multidimensional del 3D</strong>
+          (deltas vectoriales) y <strong>programación reactiva</strong>. El glifo muta en tiempo real con el entorno.
+        </p>
+      </article>
+    </section>
+
+    <!-- Barra de texto sincronizado -->
+    <section class="prompt-bar" aria-label="Texto de prueba compartido">
+      <div class="prompt-input-wrap">
+        <label for="sampleText">Texto de prueba (sincronizado en ambos paneles):</label>
+        <input
+          id="sampleText"
+          type="text"
+          value="MEMORIA"
+          maxlength="24"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <div class="preset-chips" role="group" aria-label="Palabras de ejemplo">
+        <button type="button" class="chip" data-word="Memoria">Memoria</button>
+        <button type="button" class="chip" data-word="Gutenberg">Gutenberg</button>
+        <button type="button" class="chip" data-word="hibridación">hibridación</button>
+        <button type="button" class="chip" data-word="MANOVICH">MANOVICH</button>
+      </div>
+    </section>
+
+    <!-- Comparador lado a lado -->
+    <section class="comparator" aria-label="Comparador Remediación frente a Hibridación">
+      <!-- PANEL IZQUIERDO: REMEDIACIÓN -->
+      <article class="panel panel-remed">
+        <header class="panel-header">
+          <div>
+            <span class="pill pill-remed">Remediación · Contorno cerrado</span>
+            <h2>1. Caja de Imprenta (Fuente Fija)</h2>
+          </div>
+          <select id="staticFontSelect" aria-label="Seleccionar fuente fija">
+            <option value="garamond">EB Garamond (Clásica editorial)</option>
+            <option value="imfell">IM Fell English (Tipos s. XVII)</option>
+            <option value="manovich-static">ManovichFija-Regular.ttf (Propia · 7,6 KB)</option>
+          </select>
+        </header>
+
+        <div class="specimen-box specimen-static">
+          <div id="staticPreview" class="specimen-text font-garamond">MEMORIA</div>
+        </div>
+
+        <div class="panel-controls">
+          <p class="control-label">Instancias cerradas (sin estados intermedios):</p>
+          <div class="static-slots" role="group" aria-label="Estilos discretos de caja fija">
+            <button type="button" class="slot-btn active" data-style="regular">
+              <strong>Regular</strong>
+              <span>400 · normal</span>
+            </button>
+            <button type="button" class="slot-btn" data-style="bold">
+              <strong>Negrita</strong>
+              <span>700 · bold</span>
+            </button>
+            <button type="button" class="slot-btn" data-style="italic">
+              <strong>Cursiva</strong>
+              <span>400 · italic</span>
+            </button>
+          </div>
+          <p id="staticNotice" class="panel-note">
+            Cada variante exige un archivo independiente (<code>Regular.ttf</code>, <code>Bold.ttf</code>,
+            <code>Italic.ttf</code>). Entre 400 y 700 no existe ningún estado real: el software solo <em>remedia</em>
+            los cajetines de plomo.
+          </p>
+        </div>
+      </article>
+
+      <!-- PANEL DERECHO: HIBRIDACIÓN -->
+      <article class="panel panel-hybrid">
+        <header class="panel-header">
+          <div>
+            <span class="pill pill-hybrid">Hibridación · Espacio continuo</span>
+            <h2>2. Espacio Paramétrico (Variable + JS)</h2>
+          </div>
+          <select id="varFontSelect" aria-label="Seleccionar fuente variable">
+            <option value="fraunces">Fraunces Variable (4 ejes: wght, SOFT, opsz, WONK)</option>
+            <option value="roboto">Roboto Flex Variable (3 ejes: wght, wdth, slnt)</option>
+            <option value="manovich-var">ManovichVar.ttf (Propia Python · fvar+gvar · 17,7 KB)</option>
+          </select>
+        </header>
+
+        <div class="specimen-box specimen-variable">
+          <div id="varPreview" class="specimen-text font-fraunces">MEMORIA</div>
+          <div class="live-hud" id="liveHud">wght 400 · SOFT 50</div>
+        </div>
+
+        <div class="panel-controls">
+          <div class="mode-bar" role="group" aria-label="Modo de control reactivo">
+            <button type="button" class="mode-btn active" data-mode="manual">Pad 2D / Sliders</button>
+            <button type="button" class="mode-btn" data-mode="pointer">Puntero</button>
+            <button type="button" class="mode-btn" data-mode="wave">Respiración f(t)</button>
+            <button type="button" class="mode-btn" data-mode="mic">Micrófono</button>
+          </div>
+
+          <div class="hybrid-grid">
+            <div class="pad-wrap">
+              <div id="pad2d" class="pad-2d" tabindex="0" aria-label="Plano paramétrico bidimensional">
+                <div class="pad-grid-lines"></div>
+                <span class="pad-axis-label pad-label-x" id="padLabelX">Eje X: wght</span>
+                <span class="pad-axis-label pad-label-y" id="padLabelY">Eje Y: SOFT</span>
+                <div id="padDot" class="pad-dot"></div>
+              </div>
+              <p class="pad-hint" id="modeHint">Arrastra o toca el plano para interpolar dos ejes a la vez.</p>
+            </div>
+
+            <div id="slidersContainer" class="sliders-col"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Inspector Gafas de Manovich -->
+    <section class="inspector" aria-label="Inspector técnico Gafas de Manovich">
+      <div class="inspector-header">
+        <div>
+          <span class="pill pill-code">Las gafas de Manovich · Transcodificación en directo</span>
+          <h2>De la apariencia a la operación informática (<code>fvar</code> + <code>gvar</code>)</h2>
+        </div>
+        <div class="combo-counter">
+          <span>Estados posibles en este archivo:</span>
+          <strong id="comboCount">80.000+</strong>
+        </div>
+      </div>
+
+      <div class="inspector-grid">
+        <div class="canvas-box">
+          <div class="canvas-title">
+            <span>Interpolación vectorial de vértices (<code>gvar</code> / morph targets 3D)</span>
+            <label class="toggle-deltas">
+              <input type="checkbox" id="showDeltas" checked />
+              Mostrar vectores delta
+            </label>
+          </div>
+          <canvas id="gvarCanvas" width="460" height="260"></canvas>
+          <p class="canvas-caption">
+            Contorno discontinuo: máster base (<code>wght 400, wdth 100</code>). Flechas cian: vectores delta de la
+            tabla <code>gvar</code> desplazando cada nodo en tiempo real.
+          </p>
+        </div>
+
+        <div class="code-box">
+          <div class="code-title">CSS + JS reactivo ejecutándose ahora</div>
+          <pre id="liveCode"><code>.specimen-variable {
+  font-variation-settings: "wght" 400, "SOFT" 50;
+}</code></pre>
+
+          <div class="fonts-download">
+            <h3>Fuentes propias compiladas en Python (<code>fontTools</code>)</h3>
+            <p>
+              Para demostrar la diferencia a nivel binario, el script
+              <a href="fonts/build_demo_fonts.py"><code>build_demo_fonts.py</code></a> genera dos archivos
+              <code>.ttf</code> con la misma geometría base:
+            </p>
+            <div class="dl-links">
+              <a class="dl-btn" href="fonts/ManovichFija-Regular.ttf" download>
+                ManovichFija-Regular.ttf <span>7,6 KB · 94 glifos ES · Sin fvar/gvar</span>
+              </a>
+              <a class="dl-btn dl-btn-var" href="fonts/ManovichVar.ttf" download>
+                ManovichVar.ttf <span>17,7 KB · 94 glifos ES · fvar + gvar + STAT</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Síntesis teórica -->
+    <section class="theory-box">
+      <h2>¿Por qué esto es hibridación profunda y no remediación ni multimedia?</h2>
+      <div class="theory-grid">
+        <div>
+          <h3>Frente a la remediación</h3>
+          <p>
+            Un libro impreso o un PDF estático jamás pueden recalcular el grosor de sus astas en función de la luz,
+            el sonido o el gesto del lector. La fuente estática digital copiaba el molde físico; la fuente variable
+            destruye la idea de «molde» y la sustituye por un <strong>espacio matemático continuo</strong>.
+          </p>
+        </div>
+        <div>
+          <h3>Frente a la multimedia</h3>
+          <p>
+            No estamos pegando un audio o una animación externa junto a un texto pasivo. Gracias a la
+            <strong>remezclabilidad profunda</strong> (<em>deep remixability</em>, Manovich, 2013), las operaciones de
+            interpolación paramétrica del 3D y los eventos de programación web actúan <em>dentro</em> de la propia
+            geometría del glifo.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>PEC3 Cultura Digital (UOC) · Miguel Alcaide Bautista · Caso 2</span>
+      <a href="README.md">Leer ensayo Caso 2 (~600 palabras)</a> · <a href="../">Volver a <code>PEC3_Manovich_Reloaded</code></a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
