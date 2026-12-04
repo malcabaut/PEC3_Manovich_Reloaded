@@ -11,7 +11,33 @@
 
 ## Planteamiento
 
-En este ensayo se analizan dos casos contemporáneos de **hibridación del software** (posteriores a *El software toma el mando*, 2013) desde la perspectiva de Lev Manovich, diferenciando la *remezcla profunda* frente a la simple suma multimedia o la remediación. Ambos casos muestran dos direcciones complementarias de cómo el software transforma técnicas gráficas tradicionales: hacia el soporte físico (Caso 1) y hacia el espacio paramétrico reactivo (Caso 2).
+En la PEC2 (*De la Emulsión al Algoritmo*) analicé cómo la fotografía digital y las bases de datos **remedian** la fricción física del carrete de 35 mm y el cuarto oscuro. En esta PEC3 doy el paso siguiente: estudiar qué ocurre cuando el software deja de limitarse a absorber o imitar un medio anterior y se convierte en un espacio de **hibridación** donde distintos lenguajes, técnicas y soportes intercambian sus propiedades.
+
+Para comprobarlo analizo dos casos complementarios: el primero lleva el algoritmo de vuelta a la materia mediante grabado láser y tórculo tradicional (**BuriLáser + Beam Studio + Tórculo**, aplicado a la estampa *«M.E.M.O.R.I.A.»*); el segundo explora la mutación paramétrica del signo escrito en tiempo real (**Tipografía variable generativa y reactiva**).
+
+## La hibridación según Lev Manovich
+
+Para Manovich (*El lenguaje de los nuevos medios*, 2005; *El software toma el mando*, 2013), el rasgo decisivo del software no es replicar medios previos, sino su **programabilidad** y la **transcodificación**: al convertirse en datos computables, técnicas que antes pertenecían a disciplinas separadas pueden descomponerse, recombinarse y generar especies expresivas nuevas.
+
+Desde esta perspectiva, la hibridación no es una suma estética superficial, sino una fusión operativa: el software actúa como **metamedio** donde el código, la imagen, la máquina o la interacción comparten procedimientos internos.
+
+## De la remediación a la hibridación
+
+Ajustar «las gafas de Manovich» respecto a la PEC anterior implica dejar de fijarse únicamente en qué medio antiguo sobrevive en uno nuevo (Bolter y Grusin, 1999) y observar qué operaciones informáticas permiten que varios medios trabajen juntos como un único sistema:
+
+| Remediación (PEC2) | Hibridación (PEC3) |
+| :--- | :--- |
+| Un medio nuevo absorbe y reconfigura uno anterior. | Varios medios combinan e intercambian sus procedimientos. |
+| Relación lineal entre soporte previo y digital (carrete → smartphone). | Relación reticular dentro del software (algoritmo + láser + tórculo). |
+| Transforma rituales y metáforas existentes (álbum → base de datos). | Crea modalidades nuevas de producción e interacción. |
+
+Ambos fenómenos coexisten en un mismo flujo: un mismo software puede **remediar** una herramienta clásica si se usa de forma pasiva, o **hibridar** cuando sus algoritmos alteran estructuralmente el medio físico o digital.
+
+## Multimedia frente a remezclabilidad profunda
+
+Conviene distinguir la **multimedia** de la **remezclabilidad profunda** (*deep remixability*) que describe Manovich. Reunir texto, fotografía y audio en una misma página web es multimedia: cada elemento conserva su lógica intacta y simplemente convive junto a los demás.
+
+En la **hibridación profunda**, en cambio, las técnicas y operaciones de cada medio se entrelazan hasta volverse inseparables: traducir luminancia en trayectos matemáticos sin relleno (`fill="none"`), modular la potencia de un láser mediante visión por cámara y finalizar la matriz en un tórculo manual —o interpolar glifos tipográficos con sensores web en tiempo real— no yuxtapone medios, sino que reescribe sus reglas internas.
 
 ## Re-descubriendo la hibridación: Caso 1 — Grabado artístico asistido por láser (`BuriLáser` + `Beam Studio` + Tórculo)
 
@@ -27,7 +53,9 @@ En este ensayo se analizan dos casos contemporáneos de **hibridación del softw
 
 ### Referencias y Bibliografía
 
+* Manovich, Lev. (2005). **El lenguaje de los nuevos medios de comunicación**. Barcelona: Paidós.
 * Manovich, Lev. (2013). **El Software toma el mando**. Barcelona: Editorial UOC.
+* Bolter, J. D., y Grusin, R. (1999). **Remediation: Understanding New Media**. Cambridge, MA: MIT Press.
 * Gea, M. **Herramientas y metodología crowdsourcing para la participación y creación colectiva de conocimiento abierto**.
 * McMillan, R. (2012). **Lord of the Files**. Wired.
 * Proyecto de investigación en grabado láser artístico (UMA): https://grabadolaser.uma.es/
