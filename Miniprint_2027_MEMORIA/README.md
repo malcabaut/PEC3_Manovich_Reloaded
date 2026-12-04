@@ -17,12 +17,12 @@ Para evitar que *Beam Studio* (Raspberry Pi 3) rasterizara las imágenes en barr
 
 La pieza cruza un cerebro anatómico grabado sobre una retícula suiza con nombres fragmentados de teóricos de la memoria y la cultura digital (Manovich, Benjamin, Warburg, Derrida, Gerstner, Didi-Huberman, McLuhan, Flusser, Kittler, Müller-Brockmann, Emil Ruder, Paul Ricœur), cuyas letras se desprenden hacia el pie de la lámina.
 
-### Separación de producción ([`matricesV3/`](matricesV3/README_posibleFinalV3.md), espejada para tórculo)
-1. **Matriz de Negros ([`01_Matriz_Negros_BuriLaser.svg`](matricesV3/01_Matriz_Negros_BuriLaser.svg)):** retícula suiza, tramas tonales intermedias, negros absolutos multidireccionales, contornos anatómicos y la mitad de las letras que caen (16 piezas) grabadas en tinta negra.
-2. **Matriz de Ocre ([`02_Matriz_Ocre_BuriLaser.svg`](matricesV3/02_Matriz_Ocre_BuriLaser.svg)):** halo concéntrico y rayos con gesto humano sutil, pensada para generar los distintos tonos mediante **mezcla física de Negro + Ocre** en el tórculo.
-3. **El Hueco ([`03_Hueco_y_Gofrado_Torculo.svg`](matricesV3/03_Hueco_y_Gofrado_Torculo.svg)):** ventanas rectangulares y vaciados orgánicos cortados a sangre sobre el papel ya estampado + marco de huella/gofrado.
-4. **Letras en Relieve ([`04_Corte_Letras_Caen_Solo_Contorno.svg`](matricesV3/04_Corte_Letras_Caen_Solo_Contorno.svg)):** la otra mitad de las letras que caen (15 piezas) cortadas en contorno puro para pegarlas sobre un soporte y estamparlas en relieve en el tórculo.
-5. **Vista previa y diccionario:** [`00_Maestro_VistaPrevia_SinEspejar.svg`](matricesV3/00_Maestro_VistaPrevia_SinEspejar.svg) y [`NOMBRES_COMPLETOS_Y_SIGNIFICADO.md`](matricesV3/NOMBRES_COMPLETOS_Y_SIGNIFICADO.md).
+### Separación de producción ([`matricesV5/`](matricesV5/README_posibleFinalV5.md), espejada para tórculo)
+1. **Matriz de Negros ([`01_Matriz_Negros_BuriLaser.svg`](matricesV5/01_Matriz_Negros_BuriLaser.svg)):** retícula suiza, tramas equilibradas (máx. 3 pasadas anti-sobregrabado), **eje medial central en surcos negros (`01G`)**, contornos anatómicos y la mitad de las letras que caen (16 piezas) grabadas en tinta negra.
+2. **Matriz de Ocre ([`02_Matriz_Ocre_BuriLaser.svg`](matricesV5/02_Matriz_Ocre_BuriLaser.svg)):** halo concéntrico y rayos con gesto humano sutil, pensada para generar los distintos tonos mediante **mezcla física de Negro + Ocre** en el tórculo.
+3. **El Hueco ([`03_Hueco_y_Gofrado_Torculo.svg`](matricesV5/03_Hueco_y_Gofrado_Torculo.svg)):** ventanas rectangulares y vaciados orgánicos cortados a sangre sobre el papel ya estampado + marco de huella/gofrado.
+4. **Letras en Relieve ([`04_Corte_Letras_Caen_Solo_Contorno.svg`](matricesV5/04_Corte_Letras_Caen_Solo_Contorno.svg)):** la otra mitad de las letras que caen (15 piezas) cortadas en contorno puro para pegarlas sobre un soporte y estamparlas en relieve en el tórculo, más tira compacta con repuestos en [`05_Letras_Caen_2Filas_ConRepuesto.svg`](matricesV5/05_Letras_Caen_2Filas_ConRepuesto.svg).
+5. **Vista previa y diccionario:** [`00_Maestro_VistaPrevia_SinEspejar.svg`](matricesV5/00_Maestro_VistaPrevia_SinEspejar.svg) y [`NOMBRES_COMPLETOS_Y_SIGNIFICADO.md`](matricesV5/NOMBRES_COMPLETOS_Y_SIGNIFICADO.md).
 
 ---
 
