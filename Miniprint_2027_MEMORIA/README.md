@@ -23,3 +23,13 @@ La pieza cruza un cerebro anatómico grabado sobre una retícula suiza con nombr
 3. **El Hueco ([`03_Hueco_y_Gofrado_Torculo.svg`](matricesV3/03_Hueco_y_Gofrado_Torculo.svg)):** ventanas rectangulares y vaciados orgánicos cortados a sangre sobre el papel ya estampado + marco de huella/gofrado.
 4. **Letras en Relieve ([`04_Corte_Letras_Caen_Solo_Contorno.svg`](matricesV3/04_Corte_Letras_Caen_Solo_Contorno.svg)):** la otra mitad de las letras que caen (15 piezas) cortadas en contorno puro para pegarlas sobre un soporte y estamparlas en relieve en el tórculo.
 5. **Vista previa y diccionario:** [`00_Maestro_VistaPrevia_SinEspejar.svg`](matricesV3/00_Maestro_VistaPrevia_SinEspejar.svg) y [`NOMBRES_COMPLETOS_Y_SIGNIFICADO.md`](matricesV3/NOMBRES_COMPLETOS_Y_SIGNIFICADO.md).
+
+---
+
+## 3. Pruebas físicas de taller (Láser directo en papel + gofrado en tórculo)
+
+Primera prueba física sobre papel de algodón combinando:
+- **Cerebro (láser directo sobre papel):** corte y quemado directo con el láser (sin entintado en tórculo) para comprobar la **legibilidad de los fragmentos** (`M_NOV_CH`, `B_NJ_M_N`, `R_MI_M_N`, `WRB_RG`) y el **encaje real de tamaño** (`150 × 225 mm` dentro de A4 `210 × 297 mm`).
+- **Letras que caen (gofrado en tórculo):** estampación en seco en el tórculo para comprobar el **relieve físico** de las letras sobre el papel.
+
+![Primera prueba física: cerebro quemado/cortado con láser y gofrado de las letras en tórculo](pruebas/prueba_01_gofrado_y_tamano.jpg)
