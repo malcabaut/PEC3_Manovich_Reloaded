@@ -1202,7 +1202,11 @@
     const opts = getGlobalOpts();
     const W = opts.widthMm, H = opts.heightMm;
 
-    const basePxPerMm = Math.min(540 / W, 640 / H);
+    const stageW = canvasStage ? canvasStage.clientWidth : 0;
+    const stageH = canvasStage ? canvasStage.clientHeight : 0;
+    const maxCssW = stageW > 60 ? Math.min(540, stageW - 24) : 540;
+    const maxCssH = stageH > 80 ? Math.min(640, stageH - 56) : 640;
+    const basePxPerMm = Math.min(maxCssW / W, maxCssH / H);
     const cssW = Math.round(W * basePxPerMm);
     const cssH = Math.round(H * basePxPerMm);
 
@@ -2094,10 +2098,12 @@
   const btnToggleInspector = $("btnToggleInspector");
   const btnToggleFocus = $("btnToggleFocus");
   const btnEmptyPick = $("btnEmptyPick");
-  const btnMobileBypass = $("btnMobileBypass");
 
-  if (btnMobileBypass) btnMobileBypass.addEventListener("click", () => {
-    document.body.classList.add("mobile-gate-bypass");
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    if (!state.imageFields) return;
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => renderPreviewCanvas(), 120);
   });
   if (btnEmptyPick) btnEmptyPick.addEventListener("click", () => fileInput.click());
   initDemoGalleries();
