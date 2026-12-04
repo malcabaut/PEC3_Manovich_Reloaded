@@ -2269,10 +2269,42 @@
     }
   }
 
+  const activePointers = new Map();
+  let isPinching = false;
+  let pinchStartDist = 1;
+  let pinchStartZoom = 1;
+  let pinchStartMidX = 0;
+  let pinchStartMidY = 0;
+  let pinchStartPanX = 0;
+  let pinchStartPanY = 0;
+
+  function getTwoPointers() {
+    const it = activePointers.values();
+    return [it.next().value, it.next().value];
+  }
+
   canvasStage.addEventListener("pointerdown", (e) => {
     // Never intercept clicks on floating HUD controls or empty-state gallery
     if (e.target && e.target.closest && e.target.closest(".hud-zoom, .hud-stats, .empty-state")) return;
     if (!state.imageFields) return;
+
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2) {
+      isDragging = false;
+      isDraggingSplit = false;
+      isPainting = false;
+      canvasStage.classList.remove("dragging");
+      isPinching = true;
+      const [p1, p2] = getTwoPointers();
+      pinchStartDist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+      pinchStartZoom = state.zoom;
+      pinchStartMidX = (p1.x + p2.x) * 0.5;
+      pinchStartMidY = (p1.y + p2.y) * 0.5;
+      pinchStartPanX = state.panX;
+      pinchStartPanY = state.panY;
+      return;
+    }
+    if (activePointers.size > 2) return;
 
     if (e.button === 0 && state.pickingCenterLayerId !== null) {
       const rect = previewCanvas.getBoundingClientRect();
@@ -2355,6 +2387,24 @@
   });
 
   canvasStage.addEventListener("pointermove", (e) => {
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+    if (isPinching && activePointers.size >= 2) {
+      const [p1, p2] = getTwoPointers();
+      const dist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+      const midX = (p1.x + p2.x) * 0.5;
+      const midY = (p1.y + p2.y) * 0.5;
+      const nextZoom = Math.max(0.4, Math.min(10.0, pinchStartZoom * (dist / pinchStartDist)));
+      const ratio = pinchStartZoom > 0 ? nextZoom / pinchStartZoom : 1;
+      state.zoom = Math.round(nextZoom * 100) / 100;
+      state.panX = pinchStartPanX * ratio + (midX - pinchStartMidX);
+      state.panY = pinchStartPanY * ratio + (midY - pinchStartMidY);
+      $("zoomLabel").textContent = `${Math.round(state.zoom * 100)}%`;
+      applyPanTransform();
+      scheduleZoomHdRedraw();
+      return;
+    }
     if (isDraggingSplit) {
       updateSplitFromClientX(e.clientX);
       return;
@@ -2375,6 +2425,12 @@
   });
 
   function stopPointer(e) {
+    if (e && activePointers.has(e.pointerId)) {
+      activePointers.delete(e.pointerId);
+    }
+    if (activePointers.size < 2) {
+      isPinching = false;
+    }
     if (isDraggingSplit) {
       isDraggingSplit = false;
       if (e && canvasStage.hasPointerCapture(e.pointerId)) canvasStage.releasePointerCapture(e.pointerId);
