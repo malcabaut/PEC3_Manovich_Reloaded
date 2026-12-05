@@ -11,7 +11,7 @@
 
 ## Planteamiento
 
-En la PEC2 (*De la Emulsión al Algoritmo*) analicé cómo la fotografía digital y las bases de datos **remedian** la fricción física del carrete de 35 mm y el cuarto oscuro. En esta PEC3 doy el paso siguiente: estudiar qué ocurre cuando el software deja de limitarse a absorber o imitar un medio anterior y se convierte en un espacio de **hibridación** donde distintos lenguajes, técnicas y soportes intercambian sus propiedades.
+En la [PEC2 (*De la Emulsión al Algoritmo*)](https://github.com/malcabaut/PEC2-Cultura-Digital) analicé cómo la fotografía digital y las bases de datos **remedian** la fricción física del carrete de 35 mm y el cuarto oscuro. En esta PEC3 doy el paso siguiente: estudiar qué ocurre cuando el software deja de limitarse a absorber o imitar un medio anterior y se convierte en un espacio de **hibridación** donde distintos lenguajes, técnicas y soportes intercambian sus propiedades.
 
 Para comprobarlo analizo dos casos complementarios con desarrollo práctico propio: el primero lleva el algoritmo de vuelta a la materia mediante grabado láser y tórculo tradicional (**BuriLáser + Beam Studio + Tórculo**, aplicado a la estampa *«M.E.M.O.R.I.A.»*); el segundo realiza el viaje inverso —de la caja de plomo de la imprenta al espacio matemático continuo— explorando la mutación paramétrica del signo escrito en tiempo real (**OpenType Variable Fonts `fvar`/`gvar` + CSS/JS**, validado en un laboratorio interactivo con fuentes propias fija y variable).
 
