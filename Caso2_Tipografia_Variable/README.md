@@ -25,13 +25,13 @@ Mirar este fenómeno con «las gafas de Manovich» exige superar la apariencia s
 
 ## 4. Demostración empírica y laboratorio interactivo
 
-Para verificar esta transición a nivel binario y visual, se ha desarrollado el **[Laboratorio Interactivo del Caso 2](index.html)** junto a dos fuentes compiladas en Python (`fontTools`, en [`fonts/build_demo_fonts.py`](fonts/build_demo_fonts.py)) con soporte completo en español (`A–Z`, `Ñ`, `ÁÉÍÓÚ`, `Ü`, dígitos y puntuación `¿?¡!`) a partir de la misma geometría base:
+Para verificar esta transición a nivel binario y visual, se ha desarrollado el **[Laboratorio Interactivo del Caso 2](laboratorio/index.html)** junto a dos fuentes compiladas en Python (`fontTools`, en [`laboratorio/fonts/build_demo_fonts.py`](laboratorio/fonts/build_demo_fonts.py)) con soporte completo en español (`A–Z`, `Ñ`, `ÁÉÍÓÚ`, `Ü`, dígitos y puntuación `¿?¡!`) a partir de la misma geometría base:
 
-- **[`ManovichFija-Regular.ttf`](fonts/ManovichFija-Regular.ttf)** (`7,6 KB`): fuente TrueType estática sin tablas `fvar` ni `gvar`, atrapada en una única instancia rígida (remediación).
-- **[`ManovichVar.ttf`](fonts/ManovichVar.ttf)** (`17,7 KB`): *OpenType Variable Font* real con tablas `fvar`, `gvar` y `STAT`, interpolable de forma continua en peso (`wght 100–900`) y anchura (`wdth 75–150`) sobre 94 glifos con mayúsculas, minúsculas y tildes (hibridación).
+- **[`ManovichFija-Regular.ttf`](laboratorio/fonts/ManovichFija-Regular.ttf)** (`7,6 KB`): fuente TrueType estática sin tablas `fvar` ni `gvar`, atrapada en una única instancia rígida (remediación).
+- **[`ManovichVar.ttf`](laboratorio/fonts/ManovichVar.ttf)** (`17,7 KB`): *OpenType Variable Font* real con tablas `fvar`, `gvar` y `STAT`, interpolable de forma continua en peso (`wght 100–900`) y anchura (`wdth 75–150`) sobre 94 glifos con mayúsculas, minúsculas y tildes (hibridación).
 
 En el laboratorio web, ambas conviven con fuentes editoriales clásicas (*EB Garamond*, *IM Fell English*) y variables (*Fraunces*, *Roboto Flex*), junto a un visualizador en vivo de vectores *delta* `gvar`.
 
 ---
 
-[&larr; Volver al ensayo principal (PEC3)](../README.md) · [Abrir Laboratorio Interactivo](index.html)
+[&larr; Volver al ensayo principal (PEC3)](../) · [Abrir Laboratorio Interactivo](laboratorio/index.html)
