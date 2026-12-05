@@ -1,6 +1,6 @@
 # Caso Práctico — *Miniprint 2027 MEMORIA* (`M.E.M.O.R.I.A.`)
 
-Documentación técnica del caso práctico de hibridación **Software + Láser CO₂ + Tórculo** desarrollado para la **24ª Trienal de Grenchen — Miniprint 2027 MEMORIA** (Suiza), en el marco del proyecto de investigación [grabadolaser.uma.es](https://grabadolaser.uma.es/).
+Documentación técnica del caso práctico de hibridación **Software + Láser CO₂ + Tórculo** desarrollado para la **[24ª Trienal de Grenchen — Miniprint 2027 MEMORIA](https://triennale.ch/aplicacion/)** (Suiza), en el marco del proyecto de investigación [grabadolaser.uma.es](https://grabadolaser.uma.es/).
 
 ---
 
