@@ -31,7 +31,7 @@ Para comprobarlo analizo dos casos complementarios con desarrollo práctico prop
 
 Para Manovich (*El lenguaje de los nuevos medios*, 2005; *El software toma el mando*, 2013), el rasgo decisivo del software no es replicar medios previos, sino su **programabilidad** y la **transcodificación**: al convertirse en datos computables, técnicas que antes pertenecían a disciplinas separadas pueden descomponerse, recombinarse y generar especies expresivas nuevas.
 
-Desde esta perspectiva, la hibridación no es una suma estética superficial, sino una fusión operativa: el software actúa como **metamedio** donde el código, la imagen, la máquina o la interacción comparten procedimientos internos.
+Desde esta perspectiva, la hibridación no es una suma estética superficial ni un simple añadido, sino una fusión operativa —dentro de la tríada *apropiación, remediación e hibridación* que sintetiza Jordi Alberich-Pascual (2018)—: el software actúa como el **metamedio** anticipado por Alan Kay y Adele Goldberg (1977), donde el código, la imagen, la máquina o la interacción comparten procedimientos internos.
 
 ## De la remediación a la hibridación
 
@@ -81,6 +81,7 @@ De conformidad con las directrices académicas de la Universitat Oberta de Catal
 * Bolter, Jay David, y Richard Grusin. *Remediation: Understanding New Media*. Cambridge, MA: MIT Press, 2000 [orig. 1999].
 * Gea, Miguel. *Herramientas y metodología crowdsourcing para la participación y creación colectiva de conocimiento abierto*. Barcelona: Universitat Oberta de Catalunya (UOC).
 * Google DeepMind. *Gemini* (integrado en Antigravity). Modelo de lenguaje grande. Consultado en noviembre–diciembre de 2026. [https://deepmind.google/technologies/gemini/](https://deepmind.google/technologies/gemini/).
+* Kay, Alan, y Adele Goldberg. «Personal Dynamic Media». *Computer* 10, n.º 3 (1977): 31–41.
 * Manovich, Lev. *El lenguaje de los nuevos medios de comunicación: la imagen en la era digital*. Traducido por Óscar Fontrodona. Barcelona: Paidós, 2005 [orig. 2001].
 * Manovich, Lev. *El software toma el mando*. Traducido por Ferran Adell. Barcelona: Editorial UOC, 2013.
 * McMillan, Robert. «Lord of the Files». *Wired*, 2012.
