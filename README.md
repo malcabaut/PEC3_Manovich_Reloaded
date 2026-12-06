@@ -3,11 +3,23 @@
 ### Recurso de aprendizaje de Cultura Digital
 
 **Autor:** Miguel Alcaide Bautista  
-**Fecha:** Noviembre 2026
+**Fecha:** Noviembre – Diciembre 2026
 
 <p align="center">
   <img src="Miniprint_2027_MEMORIA/matricesV5/00_Maestro_VistaPrevia_SinEspejar.svg" alt="M.E.M.O.R.I.A. — Vista previa vectorial final (matricesV5)" width="420" />
 </p>
+
+## Índice
+
+- [Planteamiento](#planteamiento)
+- [La hibridación según Lev Manovich](#la-hibridación-según-lev-manovich)
+- [De la remediación a la hibridación](#de-la-remediación-a-la-hibridación)
+- [Multimedia frente a remezclabilidad profunda](#multimedia-frente-a-remezclabilidad-profunda)
+- [Caso 1 — Grabado artístico asistido por láser](#re-descubriendo-la-hibridación-caso-1--grabado-artístico-asistido-por-láser-buriláser--beam-studio--tórculo) · *[Documentación y matrices](https://malcabaut.github.io/PEC3_Manovich_Reloaded/Miniprint_2027_MEMORIA/)*
+- [Caso 2 — Tipografía variable generativa y reactiva](#re-descubriendo-la-hibridación-caso-2--tipografía-variable-generativa-y-reactiva-opentype-variable-fonts--cssjs) · *[Ensayo extendido](https://malcabaut.github.io/PEC3_Manovich_Reloaded/Caso2_Tipografia_Variable/)* · *[Laboratorio interactivo](https://malcabaut.github.io/PEC3_Manovich_Reloaded/Caso2_Tipografia_Variable/laboratorio/)*
+- [Conclusiones y reflexión crítica](#conclusiones-y-reflexión-crítica)
+- [Declaración de Uso de Inteligencia Artificial](#declaración-de-uso-de-inteligencia-artificial)
+- [Referencias y Bibliografía](#referencias-y-bibliografía-estilo-chicago-17ª-edición)
 
 ## Planteamiento
 
