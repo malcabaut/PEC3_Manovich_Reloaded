@@ -53,15 +53,29 @@ En la **hibridación profunda**, en cambio, las técnicas y operaciones de cada 
 - **El espacio paramétrico reactivo (hibridación profunda):** La **hibridación profunda** (Manovich, 2013) surge cuando el glifo deja de ser un contorno cerrado para transcodificarse en una **función matemática continua**. En una fuente variable, un único archivo almacena un contorno máster y un conjunto de desplazamientos vectoriales (`gvar`) a lo largo de múltiples ejes (`wght`, `wdth`, `opsz`, `slnt`, `SOFT`, `WONK`). Al exponer esos ejes al navegador mediante CSS y JavaScript, la letra abandona definitivamente la metáfora del papel: puede recalcular su propia geometría a 60 fotogramas por segundo en respuesta al cursor, a una función sinusoidal `f(t)` o al volumen de la voz captado por el micrófono. No es remediación —el papel impreso no puede mutar mientras se lee— ni simple multimedia —no se pega un sonido junto a un texto pasivo—, sino **remezclabilidad profunda** actuando sobre la anatomía interna del signo.
 - **Laboratorio práctico interactivo (`Fuente Fija` vs. `Fuente Variable`):** Para demostrar empíricamente este salto, se ha desarrollado una web interactiva que enfrenta la **caja de imprenta fija** (fuentes clásicas discretas y una fuente estática compilada sin tablas paramétricas, `ManovichFija-Regular.ttf`, de `7,6 KB`) frente al **espacio paramétrico reactivo** (*Fraunces*, *Roboto Flex* y una micro-fuente variable propia compilada en Python con `fontTools`, `ManovichVar.ttf`, de `17,7 KB`, con tablas reales `fvar` + `gvar` + `STAT` y 94 glifos en español), junto a un visualizador en vivo de vectores *delta*. Puede consultarse el [ensayo extendido del Caso 2 (web)](https://malcabaut.github.io/PEC3_Manovich_Reloaded/Caso2_Tipografia_Variable/) y probar el [Laboratorio Caso 2 — Tipografía Variable (web)](https://malcabaut.github.io/PEC3_Manovich_Reloaded/Caso2_Tipografia_Variable/laboratorio/).
 
-### Referencias y Bibliografía
+### Declaración de Uso de Inteligencia Artificial
 
-* Manovich, Lev. (2005). **El lenguaje de los nuevos medios de comunicación**. Barcelona: Paidós.
-* Manovich, Lev. (2013). **El Software toma el mando**. Barcelona: Editorial UOC.
-* Bolter, J. D., y Grusin, R. (1999). **Remediation: Understanding New Media**. Cambridge, MA: MIT Press.
-* Gea, M. **Herramientas y metodología crowdsourcing para la participación y creación colectiva de conocimiento abierto**.
-* McMillan, R. (2012). **Lord of the Files**. Wired.
-* Proyecto de investigación en grabado láser artístico (UMA): [grabadolaser.uma.es](https://grabadolaser.uma.es/).
-* Microsoft Typography. (2016). **[OpenType Font Variations Overview (OpenType 1.8)](https://learn.microsoft.com/en-us/typography/opentype/spec/otvaroverview)**. Microsoft Learn.
+De conformidad con las directrices académicas de la Universitat Oberta de Catalunya, el enunciado de la PEC3 y la *Guía: ¿Cómo citar la IA en los trabajos?* de la Biblioteca de la UOC, se declara de manera explícita y transparente el uso instrumental de herramientas de Inteligencia Artificial Generativa en esta actividad:
+
+1. **Herramienta y entorno:** Modelo de lenguaje **Gemini** (Google DeepMind) integrado en el entorno de desarrollo **Antigravity**.
+2. **Propósito y ámbito de uso:**
+   - *Apoyo técnico y de programación:* asistencia en la depuración de código de `BuriLáser` (algoritmos vectoriales `fill="none"` y adaptabilidad móvil), la construcción del laboratorio web interactivo del Caso 2 (`HTML/CSS/JS`, `Web Audio API`) y el script en Python (`fontTools`) para compilar las fuentes de demostración `ManovichFija-Regular.ttf` y `ManovichVar.ttf`.
+   - *Revisión de estilo y citación:* supervisión ortográfica, gramatical, consistencia de enlaces en Markdown y verificación del formato bibliográfico según el estilo Chicago (17.ª edición).
+3. **Control y Autoría Intelectual:** En el plano textual, la IA se ha utilizado únicamente como asistente para la revisión sintáctica y la corrección de redacción, sin generar en ningún caso el texto del ensayo. La selección de casos, el marco teórico y el análisis crítico son autoría exclusiva y original.
+
+### Referencias y Bibliografía (Estilo Chicago 17.ª Edición)
+
+* Alberich-Pascual, Jordi. «Elementos de la creatividad multimedia: apropiación, remediación, hibridación». *Mosaic*, n.º 156 (2018). [https://doi.org/10.7238/m.n156.1803](https://doi.org/10.7238/m.n156.1803).
+* Bolter, Jay David, y Richard Grusin. *Remediation: Understanding New Media*. Cambridge, MA: MIT Press, 2000 [orig. 1999].
+* Gea, Miguel. *Herramientas y metodología crowdsourcing para la participación y creación colectiva de conocimiento abierto*. Barcelona: Universitat Oberta de Catalunya (UOC).
+* Google DeepMind. *Gemini* (integrado en Antigravity). Modelo de lenguaje grande. Consultado en noviembre–diciembre de 2026. [https://deepmind.google/technologies/gemini/](https://deepmind.google/technologies/gemini/).
+* Manovich, Lev. *El lenguaje de los nuevos medios de comunicación: la imagen en la era digital*. Traducido por Óscar Fontrodona. Barcelona: Paidós, 2005 [orig. 2001].
+* Manovich, Lev. *El software toma el mando*. Traducido por Ferran Adell. Barcelona: Editorial UOC, 2013.
+* McMillan, Robert. «Lord of the Files». *Wired*, 2012.
+* Microsoft Typography. *[OpenType Font Variations Overview (OpenType 1.8)](https://learn.microsoft.com/en-us/typography/opentype/spec/otvaroverview)*. Microsoft Learn, 2016.
+* Trienal de Grenchen. *[24ª Trienal de Grenchen — Miniprint 2027 MEMORIA](https://triennale.ch/aplicacion/)*. Grenchen (Suiza), 2026.
+* Universidad de Málaga (UMA). *[Proyecto de investigación en grabado láser artístico](https://grabadolaser.uma.es/)*.
+* Universitat Oberta de Catalunya (Biblioteca de la UOC). *[Guía: ¿Cómo citar la IA en los trabajos?](https://openaccess.uoc.edu/server/api/core/bitstreams/b57876b8-5167-4629-bb37-f0f66768a31d/content)*. Barcelona: UOC, 2024.
 
 ----
 
