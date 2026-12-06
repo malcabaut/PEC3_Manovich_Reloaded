@@ -77,6 +77,12 @@ En la **hibridación profunda**, en cambio, las técnicas y operaciones de cada 
 | **1984 · Fuente digital estática** | `.ttf` / `.otf` cerrado | **Remediación** (archivos separados) | `ManovichFija-Regular.ttf` (`7,6 KB`, sin `fvar`/`gvar`) |
 | **2016+ · Tipografía variable reactiva** | OpenType 1.8 + CSS/JS | **Hibridación profunda** (espacio continuo) | `ManovichVar.ttf` (`17,7 KB`, `fvar`+`gvar`+`STAT`), *Fraunces*, *Roboto Flex* |
 
+## Conclusiones y reflexión crítica
+
+Analizar estos dos casos bajo «las gafas de Manovich» confirma que la hibridación contemporánea no avanza en una única dirección. Mientras el **Caso 1** demuestra que el software puede abandonar la pantalla para transformar la materia física sin anular el gesto manual del taller calcográfico, el **Caso 2** muestra el movimiento complementario: cómo el signo más antiguo de la cultura impresa —el tipo móvil— se libera del molde cerrado para convertirse en una geometría matemática viva que dialoga en tiempo real con el lector.
+
+En ambos proyectos, la diferencia entre **remediación** e **hibridación profunda** no reside en la tecnología aislada, sino en las operaciones informáticas que se activan sobre ella (el salto del ráster al trayecto `fill="none"` en el láser, o del archivo fijo a los vectores *delta* `gvar` en la tipografía). Por último, documentar el ensayo, las matrices y el código en un repositorio abierto de GitHub con licencias libres prolonga la cultura de colaboración y *crowdsourcing* (Gea; McMillan, 2012), convirtiendo el propio documento académico en un artefacto digital verificable, reproducible y abierto a la comunidad.
+
 ### Declaración de Uso de Inteligencia Artificial
 
 De conformidad con las directrices académicas de la Universitat Oberta de Catalunya, el enunciado de la PEC3 y la *Guía: ¿Cómo citar la IA en los trabajos?* de la Biblioteca de la UOC, se declara de manera explícita y transparente el uso instrumental de herramientas de Inteligencia Artificial Generativa en esta actividad:
