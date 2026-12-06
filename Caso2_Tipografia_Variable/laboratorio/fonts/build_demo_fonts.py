@@ -70,13 +70,17 @@ def dieresis_accent(xC, top_y, t):
 
 def lower_glyph_contours(char, W, t):
     """Glifos minúsculos reales (a-z) con altura XH=460, ascendentes H=660 y descendentes DESC=-160."""
-    t = min(t, W * 0.38, XH * 0.30)
+    # Para glifos de un solo asta vertical (i, l), el grosor no se limita por W*0.38
+    if char in ("i", "l"):
+        t = min(t, W * 0.90, XH * 0.30)
+    else:
+        t = min(t, W * 0.38, XH * 0.30)
     ht = t / 2.0
     xL = LSB
     xR = LSB + W
     xC = LSB + W / 2.0
     xm = XH / 2.0
-    dot_s = max(t * 1.05, 36.0)
+    dot_s = t
 
     if char == "a":
         return [
@@ -133,13 +137,13 @@ def lower_glyph_contours(char, W, t):
     if char == "i":
         return [
             rect(xC - ht, 0, xC + ht, XH),
-            rect(xC - dot_s / 2, XH + 65.0, xC + dot_s / 2, XH + 65.0 + dot_s),
+            rect(xC - dot_s / 2, XH + 75.0, xC + dot_s / 2, XH + 75.0 + dot_s),
         ]
     if char == "j":
         return [
             rect(xC - ht, DESC, xC + ht, XH),
             rect(xL, DESC, xC + ht, DESC + t),
-            rect(xC - dot_s / 2, XH + 65.0, xC + dot_s / 2, XH + 65.0 + dot_s),
+            rect(xC - dot_s / 2, XH + 75.0, xC + dot_s / 2, XH + 75.0 + dot_s),
         ]
     if char == "k":
         up = [(xL + t, xm), (xR - t, XH), (xR, XH), (xL + t, xm - ht)]
@@ -232,7 +236,10 @@ def base_glyph_contours(char, W, t):
         return lower_glyph_contours(char, W, t)
 
     m = H / 2.0
-    t = min(t, W * 0.40, H * 0.27)
+    if char in ("I", "!", "¡"):
+        t = min(t, W * 0.90, H * 0.27)
+    else:
+        t = min(t, W * 0.40, H * 0.27)
     ht = t / 2.0
     xL = LSB
     xR = LSB + W
@@ -477,9 +484,10 @@ def glyph_contours(char, W, t):
         base_map = {"á": "a", "é": "e", "ó": "o", "ú": "u"}
         return lower_glyph_contours(base_map[char], W, t) + [acute_accent(xC, XH, t_lo)]
     if char == "í":
-        # Sin punto, con tilde aguda encima
-        ht = t_lo / 2.0
-        return [rect(xC - ht, 0, xC + ht, XH), acute_accent(xC, XH, t_lo)]
+        # Sin punto, con tilde aguda encima (mismo grosor que 'i')
+        t_i = min(t, W * 0.90, XH * 0.30)
+        ht = t_i / 2.0
+        return [rect(xC - ht, 0, xC + ht, XH), acute_accent(xC, XH, t_i)]
     if char == "ñ":
         return lower_glyph_contours("n", W, t) + [tilde_accent(xC, W, XH, t_lo)]
     if char == "ü":
@@ -499,11 +507,11 @@ GLYPH_ORDER = [".notdef"] + [f"g_{ord(c)}" for c in CHARS]
 
 def char_width(c, W_default):
     if c == " ":
-        return 250.0
+        return 240.0
     if c in ("I", "Í", "i", "í", "l", ".", ",", ":", ";", "!", "¡", "'"):
-        return 210.0
+        return 175.0
     if c in ("f", "j", "r", "t", "(", ")", '"'):
-        return 290.0
+        return 275.0
     if c in ("m", "w"):
         return W_default * 1.15
     if "a" <= c <= "z" or c in ("ñ", "á", "é", "ó", "ú", "ü"):
