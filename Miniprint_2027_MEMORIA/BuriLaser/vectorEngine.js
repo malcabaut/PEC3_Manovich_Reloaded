@@ -791,7 +791,9 @@
     }
 
     const minT = layer.minThresh / 100;
-    const maxT = (layer.maxThresh ?? 100) / 100;
+    const rawMaxT = layer.maxThresh ?? 100;
+    // Si maxThresh es 100 %, no capar por arriba para que edgeJitter jamás rompa el negro puro (90-100 %)
+    const maxT = rawMaxT >= 100 ? 1.5 : rawMaxT / 100;
     const minSafe = Math.max(0.05, Math.max(W, H) / 3600);
     const spacing = Math.max(minSafe, layer.spacing) * (draftMult || 1);
     const ch = layer.channel || "luma";
@@ -835,7 +837,9 @@
     const spacing = Math.max(0.24, layer.spacing * 2.0);
     const rowH = spacing * 0.866;
     const minT = layer.minThresh / 100;
-    const maxT = (layer.maxThresh ?? 100) / 100;
+    const rawMaxT = layer.maxThresh ?? 100;
+    // Si maxThresh es 100 %, no capar por arriba para que edgeJitter jamás rompa el negro puro (90-100 %)
+    const maxT = rawMaxT >= 100 ? 1.5 : rawMaxT / 100;
     const maxRings = Math.max(1, Math.min(6, parseInt(layer.maxRings, 10) || 4));
     const ch = layer.channel || "luma";
     const polylines = [];
@@ -846,16 +850,34 @@
       for (let x = spacing * 0.5 + xOff; x <= W - spacing * 0.3; x += spacing) {
         const d = df.sample(x, y, ch);
         if (!inBand(d, minT, maxT)) continue;
-        const norm = (d - minT) / Math.max(0.05, maxT - minT);
-        const outerR = spacing * (0.14 + 0.36 * norm);
-        if (outerR < 0.16) continue;
+        const effMaxT = Math.min(1.0, maxT);
+        const norm = Math.max(0, Math.min(1, (d - minT) / Math.max(0.05, effMaxT - minT)));
 
-        // Number of concentric rings scales from 1 (midtones) up to maxRings (Negro Absoluto!)
-        const ringCount = Math.max(1, Math.round(norm * maxRings));
+        // Luces muy bajas (solo ~10%): micro-punto puro; a partir de ~20% ya son mini-círculos crecientes
+        if (norm < 0.09) {
+          const pr = Math.max(0.05, spacing * 0.04);
+          polylines.push([[x - pr, y], [x + pr, y]]);
+          continue;
+        }
+
+        // El tamaño del círculo crece progresivamente en luces/medios (0.07 -> 0.51 * spacing)
+        const outerR = spacing * (0.07 + 0.44 * Math.pow(norm, 0.88));
+        if (outerR < 0.10) {
+          const pr = 0.05;
+          polylines.push([[x - pr, y], [x + pr, y]]);
+          continue;
+        }
+
+        // Cantidad de anillos concéntricos: 1 anillo en 20-35%, subiendo hasta maxRings en 100%
+        const ringCount = norm < 0.36 ? 1 : Math.max(2, Math.round(norm * maxRings));
         for (let ri = 0; ri < ringCount; ri++) {
           const r = outerR * ((ringCount - ri) / ringCount);
-          if (r < 0.14) continue;
-          const segs = r > 1.2 ? 16 : 10;
+          if (r < 0.09) {
+            // Punto central cuando el anillo interior es diminuto
+            polylines.push([[x - 0.05, y], [x + 0.05, y]]);
+            continue;
+          }
+          const segs = r > 1.0 ? 16 : r > 0.35 ? 12 : 8;
           const pts = [];
           for (let k = 0; k <= segs; k++) {
             const a = (2 * Math.PI * k) / segs;
@@ -874,7 +896,9 @@
     const spacing = Math.max(0.24, layer.spacing * 2.1);
     const rowH = spacing * 0.866;
     const minT = layer.minThresh / 100;
-    const maxT = (layer.maxThresh ?? 100) / 100;
+    const rawMaxT = layer.maxThresh ?? 100;
+    // Si maxThresh es 100 %, no capar por arriba para que edgeJitter jamás rompa el negro puro (90-100 %)
+    const maxT = rawMaxT >= 100 ? 1.5 : rawMaxT / 100;
     const maxTurns = Math.max(1, Math.min(6, parseInt(layer.maxRings, 10) || 4));
     const ch = layer.channel || "luma";
     const polylines = [];
@@ -913,7 +937,9 @@
     const maxR = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
     const spacing = Math.max(0.08, layer.spacing);
     const minT = layer.minThresh / 100;
-    const maxT = (layer.maxThresh ?? 100) / 100;
+    const rawMaxT = layer.maxThresh ?? 100;
+    // Si maxThresh es 100 %, no capar por arriba para que edgeJitter jamás rompa el negro puro (90-100 %)
+    const maxT = rawMaxT >= 100 ? 1.5 : rawMaxT / 100;
     const ch = layer.channel || "luma";
     const polylines = [];
 
@@ -949,7 +975,9 @@
     const spacing = Math.max(0.08, layer.spacing);
     const b = spacing / (2 * Math.PI);
     const minT = layer.minThresh / 100;
-    const maxT = (layer.maxThresh ?? 100) / 100;
+    const rawMaxT = layer.maxThresh ?? 100;
+    // Si maxThresh es 100 %, no capar por arriba para que edgeJitter jamás rompa el negro puro (90-100 %)
+    const maxT = rawMaxT >= 100 ? 1.5 : rawMaxT / 100;
     const ch = layer.channel || "luma";
 
     const polylines = [];
@@ -983,7 +1011,9 @@
     const flow = df.getOrientationField();
     const spacing = Math.max(0.32, layer.spacing);
     const minT = layer.minThresh / 100;
-    const maxT = (layer.maxThresh ?? 100) / 100;
+    const rawMaxT = layer.maxThresh ?? 100;
+    // Si maxThresh es 100 %, no capar por arriba para que edgeJitter jamás rompa el negro puro (90-100 %)
+    const maxT = rawMaxT >= 100 ? 1.5 : rawMaxT / 100;
     const maxLen = Math.max(2, layer.flowLen || 12);
     const ch = layer.channel || "luma";
     const angleBiasRad = ((layer.angle || 0) * Math.PI) / 180;
@@ -1084,7 +1114,9 @@
     }
 
     const minT = layer.minThresh / 100;
-    const maxT = (layer.maxThresh ?? 100) / 100;
+    const rawMaxT = layer.maxThresh ?? 100;
+    // Si maxThresh es 100 %, no capar por arriba para que edgeJitter jamás rompa el negro puro (90-100 %)
+    const maxT = rawMaxT >= 100 ? 1.5 : rawMaxT / 100;
     const spacing = Math.max(0.25, layer.spacing);
     const maxAmp = (layer.amp || 1.2) * 0.72;
     const freq = (layer.freq || 0.45) * 3.8;
@@ -1099,15 +1131,17 @@
         const bx = nPos * nx + t * dx;
         const by = nPos * ny + t * dy;
         if (bx < 0 || bx > W || by < 0 || by > H) {
-          if (cur.length >= 2) { polylines.push(simplifyPolyline(cur, 0.06)); cur = []; }
+          if (cur.length >= 2) polylines.push(simplifyPolyline(cur, 0.06));
+          cur = [];
           continue;
         }
         const d = df.sample(bx, by, ch);
         if (!inBand(d, minT, maxT)) {
-          if (cur.length >= 2) { polylines.push(simplifyPolyline(cur, 0.06)); cur = []; }
+          if (cur.length >= 2) polylines.push(simplifyPolyline(cur, 0.06));
+          cur = [];
           continue;
         }
-        const norm = (d - minT) / Math.max(0.05, maxT - minT);
+        const norm = Math.max(0, Math.min(1, (d - minT) / Math.max(0.05, Math.min(1.0, maxT) - minT)));
         // Both amplitude AND local frequency intensify in deep shadows!
         phase += stepT * freq * (0.65 + 1.15 * norm);
         const offset = Math.sin(phase) * (maxAmp * norm);
@@ -1123,7 +1157,9 @@
     const W = df.widthMm, H = df.heightMm;
     const spacing = Math.max(0.32, layer.spacing);
     const minT = layer.minThresh / 100;
-    const maxT = (layer.maxThresh ?? 100) / 100;
+    const rawMaxT = layer.maxThresh ?? 100;
+    // Si maxThresh es 100 %, no capar por arriba para que edgeJitter jamás rompa el negro puro (90-100 %)
+    const maxT = rawMaxT >= 100 ? 1.5 : rawMaxT / 100;
     const strokeLen = Math.max(0.35, Math.min(2.6, (layer.flowLen || 8) * 0.12));
     const ch = layer.channel || "luma";
     const polylines = [];
@@ -1180,7 +1216,9 @@
     }
 
     const minT = layer.minThresh / 100;
-    const maxT = (layer.maxThresh ?? 100) / 100;
+    const rawMaxT = layer.maxThresh ?? 100;
+    // Si maxThresh es 100 %, no capar por arriba para que edgeJitter jamás rompa el negro puro (90-100 %)
+    const maxT = rawMaxT >= 100 ? 1.5 : rawMaxT / 100;
     const minSafeW = Math.max(0.01, Math.max(W, H) / 1400);
     const spacing = Math.max(minSafeW, layer.spacing);
     const amp = layer.amp || 1.2;
@@ -1439,7 +1477,9 @@
     }
 
     const minT = layer.minThresh / 100;
-    const maxT = (layer.maxThresh ?? 100) / 100;
+    const rawMaxT = layer.maxThresh ?? 100;
+    // Si maxThresh es 100 %, no capar por arriba para que edgeJitter jamás rompa el negro puro (90-100 %)
+    const maxT = rawMaxT >= 100 ? 1.5 : rawMaxT / 100;
     const minT88 = minT * 0.88;
     const spacing = Math.max(0.06, layer.spacing) * (draftMult || 1);
     const wobbleAmp = Math.max(0.08, (layer.amp || 0.45) * 0.42);
@@ -1497,7 +1537,9 @@
     const W = df.widthMm, H = df.heightMm;
     const spacing = Math.max(0.08, layer.spacing);
     const minT = layer.minThresh / 100;
-    const maxT = (layer.maxThresh ?? 100) / 100;
+    const rawMaxT = layer.maxThresh ?? 100;
+    // Si maxThresh es 100 %, no capar por arriba para que edgeJitter jamás rompa el negro puro (90-100 %)
+    const maxT = rawMaxT >= 100 ? 1.5 : rawMaxT / 100;
     const grainLen = Math.max(0.18, Math.min(0.65, spacing * 0.52));
     const ch = layer.channel || "luma";
     const polylines = [];
@@ -1514,9 +1556,9 @@
         const d = df.sample(jx, jy, ch);
         if (!inBand(d, minT, maxT)) continue;
 
-        // Subtle density modulation (smooth flat veil like real acid-bitten rosin grain)
-        const norm = (d - minT) / Math.max(0.05, maxT - minT);
-        if (hash2D(i, j, 101) > 0.55 + 0.45 * norm) continue;
+        // Modulación proporcional real: diferencia claramente 10%, 20%, 30% y 40% sin meseta plana
+        const norm = Math.max(0, Math.min(1, (d - minT) / Math.max(0.05, Math.min(1.0, maxT) - minT)));
+        if (hash2D(i, j, 101) > 0.12 + 0.88 * norm) continue;
 
         // Tiny curved 3-point rosin micro-arc (holds ink like sand/aquatint, zero solid fills!)
         const a = hash2D(i, j, 131) * Math.PI * 2;
@@ -1663,10 +1705,12 @@
     const W = df.widthMm, H = df.heightMm;
     const minDistBase = Math.max(0.08, layer.spacing);
     const minT = layer.minThresh / 100;
-    const maxT = (layer.maxThresh ?? 100) / 100;
+    const rawMaxT = layer.maxThresh ?? 100;
+    // Si maxThresh es 100 %, no capar por arriba para que edgeJitter jamás rompa el negro puro (90-100 %)
+    const maxT = rawMaxT >= 100 ? 1.5 : rawMaxT / 100;
     const ch = layer.channel || "luma";
 
-    const cellSize = minDistBase * 0.78;
+    const cellSize = minDistBase * 0.65;
     const cols = Math.max(8, Math.ceil(W / cellSize));
     const rows = Math.max(8, Math.ceil(H / cellSize));
     const grid = new Int32Array(cols * rows).fill(-1);
@@ -1677,9 +1721,10 @@
     const alpha1 = 1 / phi2;
     const alpha2 = 1 / (phi2 * phi2);
 
+    const effMaxT = Math.min(1.0, maxT);
     const area = W * H;
-    const maxCandidates = Math.min(240000, Math.max(3000, Math.round((area / (minDistBase * minDistBase)) * 3.6)));
-    const grainR = Math.max(0.14, Math.min(0.45, minDistBase * 0.36));
+    const maxCandidates = Math.min(320000, Math.max(5000, Math.round((area / (minDistBase * minDistBase)) * 5.0)));
+    const grainR = Math.max(0.13, Math.min(0.42, minDistBase * 0.42));
 
     for (let k = 1; k <= maxCandidates; k++) {
       const u = (0.5 + k * alpha1) % 1;
@@ -1690,18 +1735,20 @@
       const d = df.sample(x, y, ch);
       if (!inBand(d, minT, maxT)) continue;
 
-      const norm = Math.max(0.08, (d - minT) / Math.max(0.05, maxT - minT));
-      const reqDist = minDistBase * (1.28 - 0.56 * norm);
+      // Densidad tonal continua real: distancia ~ 1 / sqrt(tono), sin escalones artificiales
+      const norm = Math.max(0.02, Math.min(1.0, (d - minT) / Math.max(0.05, effMaxT - minT)));
+      const reqDist = Math.min(minDistBase * 4.2, minDistBase * (0.72 / Math.sqrt(Math.pow(norm, 1.35))));
       const reqDistSq = reqDist * reqDist;
+      const searchRad = Math.min(5, Math.max(2, Math.ceil(reqDist / cellSize)));
 
       const gx = Math.min(cols - 1, Math.max(0, Math.floor(x / cellSize)));
       const gy = Math.min(rows - 1, Math.max(0, Math.floor(y / cellSize)));
 
       let tooClose = false;
-      for (let oy = -2; oy <= 2 && !tooClose; oy++) {
+      for (let oy = -searchRad; oy <= searchRad && !tooClose; oy++) {
         const ny = gy + oy;
         if (ny < 0 || ny >= rows) continue;
-        for (let ox = -2; ox <= 2; ox++) {
+        for (let ox = -searchRad; ox <= searchRad; ox++) {
           const nx = gx + ox;
           if (nx < 0 || nx >= cols) continue;
           const pIdx = grid[ny * cols + nx];
@@ -1738,7 +1785,9 @@
     const minSafeV = Math.max(0.06, Math.max(W, H) / 3200);
     const spacing = Math.max(minSafeV, layer.spacing * (draftMult || 1));
     const minT = layer.minThresh / 100;
-    const maxT = (layer.maxThresh ?? 100) / 100;
+    const rawMaxT = layer.maxThresh ?? 100;
+    // Si maxThresh es 100 %, no capar por arriba para que edgeJitter jamás rompa el negro puro (90-100 %)
+    const maxT = rawMaxT >= 100 ? 1.5 : rawMaxT / 100;
     const maxAmp = Math.max(0.15, Math.min(spacing * 0.48, (layer.amp || 1.2) * 0.35));
     const ch = layer.channel || "luma";
 

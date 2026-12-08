@@ -489,9 +489,34 @@
   function genTspOneLine(df, layer, draftMult) {
     const isDraft = draftMult > 1;
     const W = df.widthMm, H = df.heightMm;
-    const stepMm = Math.max(0.10, (layer.spacing || 0.72) * (draftMult || 1));
-    const maxPts = isDraft ? 1600 : 11000;
-    const pts = sampleWeightedPoints(df, layer, stepMm, maxPts, 0.34, 2.1);
+    const stepMm = Math.max(0.08, (layer.spacing || 0.42) * (draftMult || 1));
+    const maxPts = isDraft ? 5200 : 42000;
+    // Exponente 1.85 separa con mayor contraste 20-70 %; refuerzo triple cierra 80 < 90 < 100 %
+    const pts = sampleWeightedPoints(df, layer, stepMm, maxPts, 0.90, 1.85);
+    const ch = layer.channel || "luma";
+    const baseLen = pts.length;
+    const jit1 = stepMm * 0.38;
+    const jit2 = stepMm * 0.30;
+    const jit3 = stepMm * 0.22;
+    const tryAdd = (x, y, a, r, minD) => {
+      if (pts.length >= maxPts) return;
+      const nx = Math.max(0.1, Math.min(W - 0.1, x + Math.cos(a) * r));
+      const ny = Math.max(0.1, Math.min(H - 0.1, y + Math.sin(a) * r));
+      if (df.sample(nx, ny, ch) > minD) pts.push([nx, ny]);
+    };
+    for (let i = 0; i < baseLen && pts.length < maxPts; i++) {
+      const x = pts[i][0], y = pts[i][1];
+      const d = df.sample(x, y, ch);
+      if (d > 0.72) {
+        const a = hash2D(i, 71, 19) * Math.PI * 2;
+        tryAdd(x, y, a, jit1, 0.68);
+        if (d > 0.85) tryAdd(x, y, a + 2.1, jit2, 0.82);
+        if (d > 0.94) {
+          tryAdd(x, y, a + 4.2, jit3, 0.91);
+          tryAdd(x, y, a + 1.05, jit3 * 0.85, 0.91);
+        }
+      }
+    }
     const n = pts.length;
     if (n < 2) return [];
 
@@ -546,10 +571,65 @@
       cur = best;
     }
 
-    // Fast windowed 2-Opt untangling (removes crossings cleanly!)
-    const windowSize = isDraft ? 40 : 90;
-    const passes = isDraft ? 1 : 3;
-    for (let p = 0; p < passes; p++) {
+    // 2-Opt Espacial O(N) usando la rejilla de buckets: descruza tanto cruces locales
+    // como saltos diagonales largos separados por miles de nodos en el tour!
+    const posOf = new Int32Array(n);
+    for (let i = 0; i < n; i++) posOf[tour[i]] = i;
+
+    const reverseSegment = (lInit, rInit) => {
+      let l = lInit, r = rInit;
+      while (l < r) {
+        const tl = tour[l], tr = tour[r];
+        tour[l] = tr;
+        tour[r] = tl;
+        posOf[tr] = l;
+        posOf[tl] = r;
+        l++;
+        r--;
+      }
+    };
+
+    const spatialPasses = isDraft ? 2 : 5;
+    for (let p = 0; p < spatialPasses; p++) {
+      let improved = false;
+      for (let i = 0; i < n - 3; i++) {
+        const aIdx = tour[i], bIdx = tour[i + 1];
+        const a = pts[aIdx], b = pts[bIdx];
+        const dab = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (dab < stepMm * 0.85 && p > 0) continue;
+
+        const gx0 = Math.min(cols - 1, Math.max(0, (a[0] / cellSize) | 0));
+        const gy0 = Math.min(rows - 1, Math.max(0, (a[1] / cellSize) | 0));
+        const rad = dab > cellSize * 2.5 ? 2 : 1;
+
+        let didSwap = false;
+        for (let gy = Math.max(0, gy0 - rad); gy <= Math.min(rows - 1, gy0 + rad) && !didSwap; gy++) {
+          for (let gx = Math.max(0, gx0 - rad); gx <= Math.min(cols - 1, gx0 + rad) && !didSwap; gx++) {
+            const bk = buckets[gy * cols + gx];
+            if (!bk) continue;
+            for (let k = 0; k < bk.length; k++) {
+              const cIdx = bk[k];
+              const j = posOf[cIdx];
+              if (j <= i + 1 || j >= n - 1) continue;
+              const c = pts[cIdx], d = pts[tour[j + 1]];
+              const curLen = dab + Math.hypot(d[0] - c[0], d[1] - c[1]);
+              const newLen = Math.hypot(c[0] - a[0], c[1] - a[1]) + Math.hypot(d[0] - b[0], d[1] - b[1]);
+              if (newLen + 0.01 < curLen) {
+                reverseSegment(i + 1, j);
+                improved = true;
+                didSwap = true;
+                break;
+              }
+            }
+          }
+        }
+      }
+      if (!improved) break;
+    }
+
+    // Remate rápido 2-Opt local en ventana para pulir micro-cruces adyacentes
+    const windowSize = isDraft ? 35 : 70;
+    for (let p = 0; p < 2; p++) {
       let improved = false;
       for (let i = 0; i < n - 3; i++) {
         const a = pts[tour[i]], b = pts[tour[i + 1]];
@@ -560,12 +640,7 @@
           const curLen = dab + Math.hypot(d[0] - c[0], d[1] - c[1]);
           const newLen = Math.hypot(c[0] - a[0], c[1] - a[1]) + Math.hypot(d[0] - b[0], d[1] - b[1]);
           if (newLen + 0.01 < curLen) {
-            // Reverse tour[i+1 .. j]
-            let l = i + 1, r = j;
-            while (l < r) {
-              const tmp = tour[l]; tour[l] = tour[r]; tour[r] = tmp;
-              l++; r--;
-            }
+            reverseSegment(i + 1, j);
             improved = true;
             break;
           }
@@ -600,9 +675,10 @@
     const ch = layer.channel || "luma";
     const minT = (layer.minThresh ?? 8) / 100;
     const subMode = layer.genSubMode || "delaunay"; // delaunay | voronoi
-    const stepMm = Math.max(0.08, (layer.spacing || 0.75) * (draftMult || 1));
-    const maxPts = isDraft ? 2000 : 16000;
-    const pts = sampleWeightedPoints(df, layer, stepMm, maxPts, 0.42, 2.2);
+    const stepMm = Math.max(0.08, (layer.spacing || 0.72) * (draftMult || 1));
+    const maxPts = isDraft ? 3200 : 22000;
+    // Exponente 1.45 y densidad 0.62: preserva grises claros (10-30%) y comprime densamente los negros (80-100%)
+    const pts = sampleWeightedPoints(df, layer, stepMm, maxPts, 0.62, 1.45);
     const n = pts.length;
     if (n < 3) return [];
 
@@ -666,13 +742,51 @@
       if (t.a < n && t.b < n && t.c < n) validTris.push(t);
     }
 
-    const polylines = [];
-    const whiteCheckThresh = Math.max(0.03, minT * 0.55);
+    const whiteCheckThresh = Math.max(0.03, minT * 0.60);
+
+    // Helper: comprueba que la arista no cruce papel en blanco (muestreo multipunto)
+    const edgeCrossesWhite = (x1, y1, x2, y2, len) => {
+      const steps = len > stepMm * 3.0 ? 5 : 3;
+      for (let s = 1; s <= steps; s++) {
+        const f = s / (steps + 1);
+        const sx = x1 + (x2 - x1) * f;
+        const sy = y1 + (y2 - y1) * f;
+        if (df.sample(sx, sy, ch) < whiteCheckThresh) return true;
+      }
+      return false;
+    };
+
+    // Helper: poda iterativa (2-core) para eliminar el 100 % de líneas sueltas (vértices de grado 1)
+    const pruneDanglingEdges = (edges) => {
+      if (edges.length === 0) return [];
+      let current = edges;
+      for (let iter = 0; iter < 12; iter++) {
+        const deg = new Map();
+        for (let i = 0; i < current.length; i++) {
+          const [uKey, vKey] = current[i];
+          deg.set(uKey, (deg.get(uKey) || 0) + 1);
+          deg.set(vKey, (deg.get(vKey) || 0) + 1);
+        }
+        const next = [];
+        for (let i = 0; i < current.length; i++) {
+          const e = current[i];
+          if ((deg.get(e[0]) || 0) >= 2 && (deg.get(e[1]) || 0) >= 2) {
+            next.push(e);
+          }
+        }
+        if (next.length === current.length) break;
+        current = next;
+      }
+      return current.map((e) => [e[2], e[3]]);
+    };
 
     if (subMode === "voronoi") {
       // Dual Voronoi: connect circumcenters of adjacent triangles sharing an edge
       const edgeToTri = new Map();
-      const maxVorLen = Math.max(stepMm * 5.0, Math.min(W, H) * 0.14);
+      const maxVorLen = Math.min(Math.max(stepMm * 4.0, 5.0), Math.min(W, H) * 0.075);
+      const rawEdges = [];
+      const quantKey = (x, y) => `${Math.round(x * 20)}_${Math.round(y * 20)}`;
+
       const linkEdge = (u, v, tri) => {
         const k = u < v ? `${u}_${v}` : `${v}_${u}`;
         const other = edgeToTri.get(k);
@@ -683,10 +797,8 @@
           const y2 = Math.max(0, Math.min(H, tri.cy));
           const len = Math.hypot(x2 - x1, y2 - y1);
           if (len >= 0.12 && len <= maxVorLen) {
-            // Prune Voronoi edges floating far out in empty white margins
-            const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5;
-            if (len < stepMm * 2.2 || df.sample(mx, my, ch) >= whiteCheckThresh) {
-              polylines.push([[x1, y1], [x2, y2]]);
+            if (!edgeCrossesWhite(x1, y1, x2, y2, len)) {
+              rawEdges.push([quantKey(x1, y1), quantKey(x2, y2), [x1, y1], [x2, y2]]);
             }
           }
         } else {
@@ -699,10 +811,12 @@
         linkEdge(t.b, t.c, t);
         linkEdge(t.c, t.a, t);
       }
+      return pruneDanglingEdges(rawEdges);
     } else {
-      // Alpha-Shape Delaunay: prune ugly convex-hull bridges across empty white paper!
+      // Alpha-Shape Delaunay estricto + poda 2-core (cero puentes sobre blanco y cero líneas sueltas)
       const seen = new Set();
-      const maxEdgeLen = Math.max(stepMm * 4.5, Math.min(W, H) * 0.12);
+      const maxEdgeLen = Math.min(Math.max(stepMm * 3.8, 4.5), Math.min(W, H) * 0.065);
+      const rawEdges = [];
       const emitEdge = (u, v) => {
         const k = u < v ? `${u}_${v}` : `${v}_${u}`;
         if (seen.has(k)) return;
@@ -710,13 +824,8 @@
         const p1 = allPts[u], p2 = allPts[v];
         const len = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
         if (len > maxEdgeLen) return;
-        if (len > stepMm * 1.9) {
-          // Check 1/3 and 2/3 along the edge: if both cross pure white paper, drop the bridge!
-          const d1 = df.sample(p1[0] * 0.67 + p2[0] * 0.33, p1[1] * 0.67 + p2[1] * 0.33, ch);
-          const d2 = df.sample(p1[0] * 0.33 + p2[0] * 0.67, p1[1] * 0.33 + p2[1] * 0.67, ch);
-          if (d1 < whiteCheckThresh && d2 < whiteCheckThresh) return;
-        }
-        polylines.push([p1, p2]);
+        if (len > stepMm * 1.45 && edgeCrossesWhite(p1[0], p1[1], p2[0], p2[1], len)) return;
+        rawEdges.push([u, v, p1, p2]);
       };
       for (let i = 0; i < validTris.length; i++) {
         const t = validTris[i];
@@ -724,8 +833,8 @@
         emitEdge(t.b, t.c);
         emitEdge(t.c, t.a);
       }
+      return pruneDanglingEdges(rawEdges);
     }
-    return polylines;
   }
 
   // =========================================================================
@@ -884,9 +993,9 @@
           if (inBand(d, minT, maxT) && (d - minT) / span > 0.25) darkCnt++;
         }
       }
-      if (darkCnt / (probe * probe) > 0.30) maxDepth = 9;
+      if (darkCnt / (probe * probe) > 0.58) maxDepth = 9;
     }
-    const minDepth = Math.min(4, maxDepth - 2);
+    const minDepth = Math.min(5, maxDepth - 2);
 
     // Build BOTH Summed-Area Table (avg darkness) AND MIP-pyramid (max darkness) on square domain
     // so crisp thin lines/leaves on white paper ALWAYS subdivide instead of averaging out to white!
