@@ -99,12 +99,16 @@
         <!-- PÍLDORA FLOTANTE DE ESTADÍSTICAS (ESQUINA INFERIOR IZQUIERDA) -->
         <div class="hud-stats" id="hudStats">
           <span class="dot dot-ok" id="rpiDot"></span>
-          <span id="rpiStatusText" data-min-level="advanced">Sin imagen</span>
+          <strong id="statCanvasMm" title="Tamaño físico del lienzo (mm)">150×225 mm</strong>
+          <span class="hud-sep">·</span>
+          <span id="statPlateInfo" title="Planchas activas y orientación para tórculo">1 plancha · Tórculo ⇄</span>
           <span class="hud-sep" data-min-level="advanced">·</span>
+          <span id="rpiStatusText" data-min-level="advanced">Sin imagen</span>
+          <span class="hud-sep" data-min-level="intermediate">·</span>
           <span data-min-level="intermediate"><strong id="statPaths">0</strong> trazos</span>
           <span class="hud-sep" data-min-level="advanced">·</span>
           <span data-min-level="advanced"><strong id="statNodes">0</strong> nodos</span>
-          <span class="hud-sep" data-min-level="intermediate">·</span>
+          <span class="hud-sep">·</span>
           <strong id="statSize">0 KB</strong>
         </div>
 
@@ -125,7 +129,7 @@
           <div class="hud-vsep" data-min-level="intermediate"></div>
           <button id="btnZoomOut" class="hud-btn" title="Alejar">−</button>
           <span id="zoomLabel" class="zoom-label">100%</span>
-          <button id="btnZoomIn" class="hud-btn" title="Acercar (hasta 1000%)">+</button>
+          <button id="btnZoomIn" class="hud-btn" title="Acercar">+</button>
           <button id="btnZoom500" class="hud-btn hud-btn-txt" data-min-level="advanced" title="Ampliar al 500%">500%</button>
           <button id="btnZoom1000" class="hud-btn hud-btn-txt" data-min-level="advanced" title="Ampliar al 1000%">1000%</button>
           <button id="btnZoomReset" class="hud-btn" title="Ajustar al 100%">⟳</button>
@@ -207,12 +211,10 @@
           </div>
 
           <div class="beginner-subblock">
-            <span class="mini-label">Tamaño de plancha (mm)</span>
-            <div class="preset-row">
-              <button type="button" class="chip b-size-chip" data-w="100" data-h="100">100×100</button>
-              <button type="button" class="chip b-size-chip" data-w="148" data-h="210">A5</button>
-              <button type="button" class="chip b-size-chip active" data-w="150" data-h="225">150×225</button>
-              <button type="button" class="chip b-size-chip" data-w="210" data-h="297">A4</button>
+            <span class="mini-label">Tamaño de lienzo (auto · máx. A4)</span>
+            <div class="level-banner" style="padding:5px 9px;font-size:11.5px;display:flex;justify-content:space-between;align-items:center;">
+              <strong id="beginnerSizeReadout">150 × 225 mm</strong>
+              <span style="opacity:0.75;font-size:10.5px;">Editable en Avanzado</span>
             </div>
           </div>
 
@@ -518,7 +520,15 @@
           <div id="panelDemoGrid" class="demo-grid demo-grid-2"></div>
         </section>
 
-        <section class="card">
+        <section class="card" data-only-level="intermediate">
+          <h3>Tamaño de lienzo (auto · máx. A4)</h3>
+          <div class="level-banner" style="padding:6px 10px;font-size:11.5px;display:flex;justify-content:space-between;align-items:center;">
+            <strong id="intermSizeReadout">150 × 225 mm</strong>
+            <span style="opacity:0.75;font-size:10.5px;">Editable en Avanzado</span>
+          </div>
+        </section>
+
+        <section class="card" data-min-level="advanced">
           <h3>Tamaño físico (mm)</h3>
           <div class="preset-row">
             <button class="chip active" data-w="150" data-h="225">150×225</button>

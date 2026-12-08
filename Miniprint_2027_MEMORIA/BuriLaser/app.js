@@ -1163,6 +1163,7 @@
     $("statNodes").textContent = totalNodes.toLocaleString("es-ES");
     const totalKb = totalBytes / 1024;
     $("statSize").textContent = `${totalKb.toFixed(1)} KB`;
+    updateHudCanvasAndPlate(activeCount);
 
     if (totalKb <= 160) { rpiDot.className = "dot dot-ok"; rpiStatusText.textContent = "RPi3 fluido"; }
     else if (totalKb <= 360) { rpiDot.className = "dot dot-warn"; rpiStatusText.textContent = "Mejor ZIP"; }
@@ -1543,9 +1544,125 @@
     $("valZoneContrast").textContent = adj.contrast > 0 ? `+${adj.contrast}` : String(adj.contrast);
   }
 
-  function setNewImage(img, baseName, metaText) {
+  // --- CÁLCULO AUTOMÁTICO DE TAMAÑO FÍSICO (máx. A4 proporcional; editable en Avanzado) ---
+  function extractImageDpi(buf) {
+    try {
+      const v = new DataView(buf);
+      const len = v.byteLength;
+      // PNG: firma 89 50 4E 47 -> buscar chunk pHYs
+      if (len > 33 && v.getUint32(0) === 0x89504e47) {
+        let off = 8;
+        while (off + 12 <= len) {
+          const cLen = v.getUint32(off);
+          const cType = String.fromCharCode(v.getUint8(off + 4), v.getUint8(off + 5), v.getUint8(off + 6), v.getUint8(off + 7));
+          if (cType === "pHYs" && cLen >= 9 && off + 8 + cLen <= len) {
+            const ppuX = v.getUint32(off + 8);
+            const ppuY = v.getUint32(off + 12);
+            const unit = v.getUint8(off + 16);
+            if (unit === 1 && ppuX > 0 && ppuY > 0) {
+              const dpiX = ppuX * 0.0254;
+              const dpiY = ppuY * 0.0254;
+              if (dpiX >= 36 && dpiX <= 2400 && dpiY >= 36 && dpiY <= 2400) return { dpiX, dpiY };
+            }
+            break;
+          }
+          if (cType === "IDAT" || cType === "IEND") break;
+          off += 12 + cLen;
+        }
+      }
+      // JPEG: firma FF D8 -> buscar APP0 JFIF
+      if (len > 20 && v.getUint16(0) === 0xffd8) {
+        let off = 2;
+        while (off + 4 <= len) {
+          if (v.getUint8(off) !== 0xff) break;
+          const marker = v.getUint8(off + 1);
+          if (marker === 0xda || marker === 0xd9) break;
+          const segLen = v.getUint16(off + 2);
+          if (marker === 0xe0 && segLen >= 14 && off + 16 <= len) {
+            const sig = String.fromCharCode(v.getUint8(off + 4), v.getUint8(off + 5), v.getUint8(off + 6), v.getUint8(off + 7));
+            if (sig === "JFIF") {
+              const units = v.getUint8(off + 11);
+              const xDen = v.getUint16(off + 12);
+              const yDen = v.getUint16(off + 14);
+              const mul = units === 1 ? 1 : units === 2 ? 2.54 : 0;
+              if (mul > 0 && xDen > 0 && yDen > 0) {
+                const dpiX = xDen * mul;
+                const dpiY = yDen * mul;
+                if (dpiX >= 36 && dpiX <= 2400 && dpiY >= 36 && dpiY <= 2400) return { dpiX, dpiY };
+              }
+            }
+          }
+          if (segLen < 2) break;
+          off += 2 + segLen;
+        }
+      }
+    } catch (_e) { /* fallback 96 DPI */ }
+    return { dpiX: 96, dpiY: 96 };
+  }
+
+  function fitWithinA4Mm(wMm, hMm) {
+    const safeW = Math.max(1, Number.isFinite(wMm) ? wMm : 150);
+    const safeH = Math.max(1, Number.isFinite(hMm) ? hMm : 225);
+    const maxW = safeW > safeH ? 297 : 210;
+    const maxH = safeW > safeH ? 210 : 297;
+    const scale = (safeW > maxW || safeH > maxH) ? Math.min(maxW / safeW, maxH / safeH) : 1;
+    return {
+      widthMm: Math.max(10, Math.round(safeW * scale)),
+      heightMm: Math.max(10, Math.round(safeH * scale)),
+      clamped: scale < 1,
+    };
+  }
+
+  function updateHudCanvasAndPlate(activeLayerCount) {
+    const w = Math.max(10, Math.round(parseFloat(widthMmEl.value) || 150));
+    const h = Math.max(10, Math.round(parseFloat(heightMmEl.value) || 225));
+    if ($("statCanvasMm")) $("statCanvasMm").textContent = `${w}×${h} mm`;
+    if ($("statPlateInfo")) {
+      const count = typeof activeLayerCount === "number"
+        ? activeLayerCount
+        : state.layers.filter((l) => l.enabled && (!state.soloLayerId || l.id === state.soloLayerId)).length;
+      const nPlanchas = Math.max(1, count);
+      const planchaTxt = nPlanchas === 1 ? "1 plancha" : `${nPlanchas} planchas`;
+      const mirrorTxt = exportIsMirroredFinal() ? "Tórculo ⇄" : "Directa";
+      $("statPlateInfo").textContent = `${planchaTxt} · ${mirrorTxt}`;
+    }
+  }
+
+  function syncCanvasSizeReadouts(clampedNote) {
+    const w = Math.max(10, Math.round(parseFloat(widthMmEl.value) || 150));
+    const h = Math.max(10, Math.round(parseFloat(heightMmEl.value) || 225));
+    const suffix = clampedNote ? " (ajustado a A4)" : "";
+    const txt = `${w} × ${h} mm${suffix}`;
+    if ($("beginnerSizeReadout")) $("beginnerSizeReadout").textContent = txt;
+    if ($("intermSizeReadout")) $("intermSizeReadout").textContent = txt;
+    updateHudCanvasAndPlate();
+  }
+
+  function setNewImage(img, baseName, metaText, physMm) {
     state.image = img;
     state.fileName = baseName;
+
+    // Tamaño del lienzo = tamaño real de la imagen, proporcional si supera un A4 (210×297 / 297×210 mm)
+    let rawW, rawH;
+    if (physMm && physMm.wMm > 0 && physMm.hMm > 0) {
+      rawW = physMm.wMm;
+      rawH = physMm.hMm;
+    } else {
+      const dpiX = (physMm && physMm.dpiX) || 96;
+      const dpiY = (physMm && physMm.dpiY) || 96;
+      const pxW = img.naturalWidth || img.width || 600;
+      const pxH = img.naturalHeight || img.height || 800;
+      rawW = (pxW * 25.4) / dpiX;
+      rawH = (pxH * 25.4) / dpiY;
+    }
+    const fitted = fitWithinA4Mm(rawW, rawH);
+    widthMmEl.value = fitted.widthMm;
+    heightMmEl.value = fitted.heightMm;
+    document.querySelectorAll(".chip").forEach((c) => {
+      c.classList.toggle("active", Number(c.dataset.w) === fitted.widthMm && Number(c.dataset.h) === fitted.heightMm);
+    });
+    syncCanvasSizeReadouts(fitted.clamped);
+
     state.zonePaintBuffer = null;
     state.zoneToneAdjustments = {
       1: { light: 0, contrast: 0 },
@@ -1554,7 +1671,7 @@
     };
     syncZoneWorkshopSliders();
     state.zoneVersion++;
-    fileMeta.textContent = metaText;
+    fileMeta.textContent = `${metaText} · Lienzo ${fitted.widthMm}×${fitted.heightMm} mm${fitted.clamped ? " (máx. A4)" : ""}`;
     updateVarnishButtons();
     setActiveTool(state.activeTool);
     scheduleProcess(true);
@@ -1570,6 +1687,7 @@
     if (unit === "mm") return num;
     if (unit === "cm") return num * 10;
     if (unit === "in") return num * 25.4;
+    if (unit === "px" || unit === "") return (num * 25.4) / 96;
     return null;
   }
 
@@ -1586,12 +1704,9 @@
         const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
         if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) { vbW = parts[2]; vbH = parts[3]; }
       }
-      const ratio = wMm && hMm ? wMm / hMm : vbW && vbH ? vbW / vbH : (parseFloat(svgEl.getAttribute("width")) || 150) / (parseFloat(svgEl.getAttribute("height")) || 225);
-      if (wMm && hMm && wMm >= 10 && wMm <= 600 && hMm >= 10 && hMm <= 600) {
-        widthMmEl.value = Math.round(wMm);
-        heightMmEl.value = Math.round(hMm);
-        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
-      }
+      const effWMm = wMm || (vbW > 0 ? (vbW * 25.4) / 96 : 150);
+      const effHMm = hMm || (vbH > 0 ? (vbH * 25.4) / 96 : 225);
+      const ratio = effWMm / Math.max(1e-3, effHMm);
       const renderW = 1400;
       const renderH = Math.max(200, Math.min(2400, Math.round(renderW / Math.max(0.2, Math.min(5, ratio)))));
       svgEl.setAttribute("width", `${renderW}px`);
@@ -1601,7 +1716,10 @@
       const xml = new XMLSerializer().serializeToString(svgEl);
       const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
       const img = new Image();
-      img.onload = () => { URL.revokeObjectURL(url); setNewImage(img, displayName.replace(/\.[^.]+$/, ""), `${displayName} (SVG ${renderW}×${renderH} px)`); };
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        setNewImage(img, displayName.replace(/\.[^.]+$/, ""), `${displayName} (SVG)`, { wMm: effWMm, hMm: effHMm });
+      };
       img.onerror = () => { URL.revokeObjectURL(url); fileMeta.textContent = "Error al rasterizar SVG."; };
       img.src = url;
     } catch (e) { fileMeta.textContent = "Error al leer SVG."; }
@@ -1617,14 +1735,19 @@
       r.readAsText(file);
       return;
     }
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const dataUrl = ev.target.result;
+    const bufReader = new FileReader();
+    bufReader.onload = (ev) => {
+      const dpi = extractImageDpi(ev.target.result);
+      const url = URL.createObjectURL(file);
       const img = new Image();
-      img.onload = () => setNewImage(img, rawName.replace(/\.[^.]+$/, "") || "captura_portapapeles", `${rawName} (${img.naturalWidth}×${img.naturalHeight} px)`);
-      img.src = dataUrl;
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        setNewImage(img, rawName.replace(/\.[^.]+$/, "") || "captura_portapapeles", `${rawName} (${img.naturalWidth}×${img.naturalHeight} px)`, dpi);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); fileMeta.textContent = "Error al cargar imagen."; };
+      img.src = url;
     };
-    reader.readAsDataURL(file);
+    bufReader.readAsArrayBuffer(file);
   }
 
   function buildSphereDemoDataUrl() {
@@ -1882,8 +2005,10 @@
     state.viewMirrored = !state.viewMirrored;
     btnMirrorQuick.classList.toggle("active", state.viewMirrored);
     mirrorBanner.hidden = !state.viewMirrored;
+    updateHudCanvasAndPlate();
     scheduleProcess(true);
   });
+  autoMirrorExportEl.addEventListener("change", () => updateHudCanvasAndPlate());
 
   btnSaveJson.addEventListener("click", saveRecipeJson);
   btnLoadJson.addEventListener("click", () => jsonInput.click());
@@ -1895,11 +2020,15 @@
       chip.classList.add("active");
       widthMmEl.value = chip.dataset.w;
       heightMmEl.value = chip.dataset.h;
+      syncCanvasSizeReadouts(false);
       scheduleProcess(true);
     });
   });
 
-  [widthMmEl, heightMmEl, keepAspectEl, invertEl].forEach((el) => el.addEventListener("change", () => scheduleProcess(true)));
+  [widthMmEl, heightMmEl, keepAspectEl, invertEl].forEach((el) => el.addEventListener("change", () => {
+    syncCanvasSizeReadouts(false);
+    scheduleProcess(true);
+  }));
   bilateralEl.addEventListener("input", () => { $("valBilateral").textContent = bilateralEl.value; scheduleProcess(true); });
   claheEl.addEventListener("input", () => { $("valClahe").textContent = claheEl.value; scheduleProcess(true); });
   whitePointEl.addEventListener("input", () => { $("valWhitePt").textContent = `${whitePointEl.value}%`; scheduleProcess(true); });
@@ -2201,10 +2330,18 @@
     }
   });
 
-  // Crisp Zoom (40% -> 1000%) & Pan
+  // Crisp Zoom progresivo por nivel (Básico 1000% · Medio 10000% · Avanzado sin límite) & Pan
+  function getMaxZoomForLevel() {
+    const lvl = document.body.getAttribute("data-level") || "beginner";
+    if (lvl === "advanced") return Infinity;
+    if (lvl === "intermediate") return 100.0;
+    return 10.0;
+  }
   function setZoom(z, resetPan) {
     const prevZoom = state.zoom;
-    const nextZoom = Math.max(0.4, Math.min(10.0, Math.round(z * 100) / 100));
+    const maxZoom = getMaxZoomForLevel();
+    const clamped = Math.max(0.4, Math.min(maxZoom, Number.isFinite(z) ? z : prevZoom));
+    const nextZoom = Math.round(clamped * 100) / 100;
     if (resetPan) { state.panX = 0; state.panY = 0; }
     else if (prevZoom > 0) { const ratio = nextZoom / prevZoom; state.panX *= ratio; state.panY *= ratio; }
     state.zoom = nextZoom;
@@ -2212,11 +2349,21 @@
     applyPanTransform();
     scheduleZoomHdRedraw();
   }
-  $("btnZoomIn").addEventListener("click", () => setZoom(state.zoom + (state.zoom >= 5.0 ? 1.0 : state.zoom >= 2.0 ? 0.5 : 0.25), false));
-  $("btnZoomOut").addEventListener("click", () => setZoom(state.zoom - (state.zoom > 5.0 ? 1.0 : state.zoom > 2.0 ? 0.5 : 0.25), false));
+  $("btnZoomIn").addEventListener("click", () => {
+    const next = state.zoom >= 10.0 ? state.zoom * 1.25 : state.zoom + (state.zoom >= 5.0 ? 1.0 : state.zoom >= 2.0 ? 0.5 : 0.25);
+    setZoom(next, false);
+  });
+  $("btnZoomOut").addEventListener("click", () => {
+    const next = state.zoom > 10.0 ? state.zoom / 1.25 : state.zoom - (state.zoom > 5.0 ? 1.0 : state.zoom > 2.0 ? 0.5 : 0.25);
+    setZoom(next, false);
+  });
   $("btnZoom500").addEventListener("click", () => setZoom(5.0, false));
   $("btnZoom1000").addEventListener("click", () => setZoom(10.0, false));
   $("btnZoomReset").addEventListener("click", () => setZoom(1.0, true));
+  window.addEventListener("burilaser:level-changed", () => {
+    const maxZoom = getMaxZoomForLevel();
+    if (state.zoom > maxZoom) setZoom(maxZoom, false);
+  });
 
   // Mouse wheel precision adjustment over ANY range slider (Shift = 5x step)
   document.addEventListener("wheel", (e) => {
@@ -2443,7 +2590,7 @@
       const dist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
       const midX = (p1.x + p2.x) * 0.5;
       const midY = (p1.y + p2.y) * 0.5;
-      const nextZoom = Math.max(0.4, Math.min(10.0, pinchStartZoom * (dist / pinchStartDist)));
+      const nextZoom = Math.max(0.4, Math.min(getMaxZoomForLevel(), pinchStartZoom * (dist / pinchStartDist)));
       const ratio = pinchStartZoom > 0 ? nextZoom / pinchStartZoom : 1;
       state.zoom = Math.round(nextZoom * 100) / 100;
       state.panX = pinchStartPanX * ratio + (midX - pinchStartMidX);
