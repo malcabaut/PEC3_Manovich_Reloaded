@@ -3,56 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BuriLáser — grabadolaser.uma.es</title>
+  <title>BuriLáser v7 — grabadolaser.uma.es</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body data-level="beginner" data-sheet="normal">
   <!-- BARRA SUPERIOR ÚNICA Y LIMPIA -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"></div>
-      <h1>BuriLáser <a class="brand-site" href="https://grabadolaser.uma.es" target="_blank" rel="noopener noreferrer">grabadolaser.uma.es</a></h1>
+      <h1>BuriLáser <span class="v-badge">v7</span> <a class="brand-site" href="https://grabadolaser.uma.es" target="_blank" rel="noopener noreferrer">grabadolaser.uma.es</a></h1>
+    </div>
+
+    <!-- CONMUTADOR DE 3 NIVELES PROGRESIVOS -->
+    <div class="level-switcher" role="tablist" aria-label="Nivel de interfaz">
+      <button class="level-btn active" data-level="beginner" type="button" role="tab" aria-selected="true" title="Nivel Principiante: elige foto, estilo visual y descarga SVG">🌱 <span>Básico</span></button>
+      <button class="level-btn" data-level="intermediate" type="button" role="tab" aria-selected="false" title="Nivel Intermedio: capas simplificadas, tono, gesto y pincel luz/sombra">⚙️ <span>Medio</span></button>
+      <button class="level-btn" data-level="advanced" type="button" role="tab" aria-selected="false" title="Nivel Avanzado: laboratorio completo con 24 algoritmos, zonas A/B/C y RDP">🔬 <span>Avanzado</span></button>
     </div>
 
     <div class="segmented" role="tablist" aria-label="Modo de vista previa">
       <button class="seg-btn active" data-view="vector">Vector</button>
       <button class="seg-btn" data-view="print">Tórculo</button>
       <button class="seg-btn" data-view="split">Cortina</button>
-      <button class="seg-btn" data-view="overlay">Superpuesto</button>
-      <button class="seg-btn" data-view="original">Original</button>
-      <button class="seg-btn" data-view="original_bw">Original B/N</button>
-      <button class="seg-btn" data-view="zones">Zonas</button>
+      <button class="seg-btn" data-view="overlay" data-min-level="intermediate">Superpuesto</button>
+      <button class="seg-btn" data-view="original" data-min-level="advanced">Original</button>
+      <button class="seg-btn" data-view="original_bw" data-min-level="intermediate">Original B/N</button>
+      <button class="seg-btn" data-view="zones" data-min-level="advanced">Zonas</button>
     </div>
 
     <div class="topbar-actions">
       <button id="btnMirrorQuick" class="btn btn-icon-text" type="button" title="Voltear vista izquierda ↔ derecha">⇄ Espejo</button>
-      <button id="btnToggleFocus" class="btn btn-icon-text" type="button" title="Modo Tapiz 100% (oculta panel y herramientas)">⤢ Tapiz</button>
-      <button id="btnToggleInspector" class="btn btn-icon-text" type="button" title="Mostrar / ocultar panel lateral (Tab)">◨ Panel</button>
+      <button id="btnToggleFocus" class="btn btn-icon-text" data-min-level="intermediate" type="button" title="Modo Tapiz 100% (oculta panel y herramientas)">⤢ Tapiz</button>
+      <button id="btnToggleInspector" class="btn btn-icon-text" data-min-level="advanced" type="button" title="Mostrar / ocultar panel lateral (Tab)">◨ Panel</button>
 
       <div class="divider-v"></div>
 
-      <button id="btnExportMaster" class="btn btn-secondary" disabled title="Descargar SVG maestro con todas las capas activas">⬇ SVG</button>
-      <button id="btnExportZip" class="btn btn-primary" disabled title="Descargar ZIP con cada plancha/capa en SVG independiente (ideal RPi3)">⬇ ZIP</button>
+      <button id="btnExportMaster" class="btn btn-primary-sm" disabled title="Descargar SVG maestro con todas las capas activas">⬇ SVG</button>
+      <button id="btnExportZip" class="btn btn-primary" data-min-level="intermediate" disabled title="Descargar ZIP con cada plancha/capa en SVG independiente (ideal RPi3)">⬇ ZIP</button>
     </div>
   </header>
 
   <!-- ÁREA DE TRABAJO FLEXBOX (100% INFALIBLE AL COLAPSAR) -->
   <main class="workspace">
     <!-- BARRA VERTICAL FINA DE HERRAMIENTAS (46px) -->
-    <aside class="tool-rail" id="toolRail" aria-label="Herramientas de pincel y varita">
+    <aside class="tool-rail" id="toolRail" data-min-level="intermediate" aria-label="Herramientas de pincel y varita">
       <button class="rail-btn active" data-tool="pan" title="Mover tapiz / Cortina (Clic derecho o Espacio siempre mueve)">✋</button>
-      <button class="rail-btn rail-wand" data-tool="wand_bg" title="Varita Zona: 1 clic selecciona toda el área conectada">🪄</button>
-      <div class="rail-sep"></div>
-      <button class="rail-btn rail-a" data-tool="brush_bg" title="Pintar Zona A · Fondo (Cian)">A</button>
-      <button class="rail-btn rail-b" data-tool="brush_face" title="Pintar Zona B · Reserva / Detalle (Ámbar)">B</button>
-      <button class="rail-btn rail-c" data-tool="brush_garment" title="Pintar Zona C · Principal / Densa (Violeta)">C</button>
+      <button id="railAutoBg" class="rail-btn rail-autobg-quick" data-only-level="intermediate" type="button" title="Auto-Fondo rápido">✨</button>
+      <button class="rail-btn rail-wand" data-tool="wand_bg" data-min-level="advanced" title="Varita Zona: 1 clic selecciona toda el área conectada">🪄</button>
+      <div class="rail-sep" data-min-level="advanced"></div>
+      <button class="rail-btn rail-a" data-tool="brush_bg" data-min-level="advanced" title="Pintar Zona A · Fondo (Cian)">A</button>
+      <button class="rail-btn rail-b" data-tool="brush_face" data-min-level="advanced" title="Pintar Zona B · Reserva / Detalle (Ámbar)">B</button>
+      <button class="rail-btn rail-c" data-tool="brush_garment" data-min-level="advanced" title="Pintar Zona C · Principal / Densa (Violeta)">C</button>
       <div class="rail-sep"></div>
       <button class="rail-btn rail-light" data-tool="brush_lighten" title="Pincel Aclarar (Bruñidor)">☀️</button>
       <button class="rail-btn rail-dark" data-tool="brush_darken" title="Pincel Oscurecer (Entintado)">🌑</button>
       <button class="rail-btn rail-erase" data-tool="erase" title="Borrador de zona y tono">🩹</button>
       <div class="rail-sep"></div>
       <button id="btnUndoMask" class="rail-btn" type="button" disabled title="Deshacer pincel / varita (Ctrl+Z)">↶</button>
-      <button id="btnClearMask" class="rail-btn" type="button" disabled title="Limpiar zonas y retoques">🗑</button>
+      <button id="btnClearMask" class="rail-btn" data-min-level="advanced" type="button" disabled title="Limpiar zonas y retoques">🗑</button>
     </aside>
 
     <!-- CENTRO: TAPIZ PROTAGONISTA -->
@@ -85,22 +93,22 @@
         <!-- PÍLDORA FLOTANTE DE ESTADÍSTICAS (ESQUINA INFERIOR IZQUIERDA) -->
         <div class="hud-stats" id="hudStats">
           <span class="dot dot-ok" id="rpiDot"></span>
-          <span id="rpiStatusText">Sin imagen</span>
-          <span class="hud-sep">·</span>
-          <span><strong id="statPaths">0</strong> trazos</span>
-          <span class="hud-sep">·</span>
-          <span><strong id="statNodes">0</strong> nodos</span>
-          <span class="hud-sep">·</span>
+          <span id="rpiStatusText" data-min-level="advanced">Sin imagen</span>
+          <span class="hud-sep" data-min-level="advanced">·</span>
+          <span data-min-level="intermediate"><strong id="statPaths">0</strong> trazos</span>
+          <span class="hud-sep" data-min-level="advanced">·</span>
+          <span data-min-level="advanced"><strong id="statNodes">0</strong> nodos</span>
+          <span class="hud-sep" data-min-level="intermediate">·</span>
           <strong id="statSize">0 KB</strong>
         </div>
 
         <!-- PÍLDORA FLOTANTE DE ZOOM Y VISTA (ABAJO CENTRO) -->
         <div class="hud-zoom">
-          <label class="hud-check" title="Vista borrador rápida (desactiva para máxima nitidez)">
+          <label class="hud-check" data-min-level="advanced" title="Vista borrador rápida (desactiva para máxima nitidez)">
             <input type="checkbox" id="turboMode" />
             <span>⚡ Turbo</span>
           </label>
-          <label class="hud-check">
+          <label class="hud-check" data-min-level="intermediate">
             <input type="checkbox" id="paperBg" checked />
             <span>Papel</span>
           </label>
@@ -108,22 +116,114 @@
             <span>Cortina</span>
             <input type="range" id="splitPos" min="0" max="100" value="50" class="mini-range" />
           </label>
-          <div class="hud-vsep"></div>
+          <div class="hud-vsep" data-min-level="intermediate"></div>
           <button id="btnZoomOut" class="hud-btn" title="Alejar">−</button>
           <span id="zoomLabel" class="zoom-label">100%</span>
           <button id="btnZoomIn" class="hud-btn" title="Acercar (hasta 1000%)">+</button>
-          <button id="btnZoom500" class="hud-btn hud-btn-txt" title="Ampliar al 500%">500%</button>
-          <button id="btnZoom1000" class="hud-btn hud-btn-txt" title="Ampliar al 1000%">1000%</button>
+          <button id="btnZoom500" class="hud-btn hud-btn-txt" data-min-level="advanced" title="Ampliar al 500%">500%</button>
+          <button id="btnZoom1000" class="hud-btn hud-btn-txt" data-min-level="advanced" title="Ampliar al 1000%">1000%</button>
           <button id="btnZoomReset" class="hud-btn" title="Ajustar al 100%">⟳</button>
         </div>
       </div>
     </section>
 
-    <!-- PANEL LATERAL ÚNICO CON 4 PESTAÑAS LIMPIAS (COLAPSABLE) -->
+    <!-- PANEL LATERAL ÚNICO CON 3 NIVELES + BOTTOM-SHEET MÓVIL -->
     <aside class="inspector-panel" id="inspectorPanel">
-      <nav class="inspector-tabs" role="tablist">
+      <!-- TIRADOR TÁCTIL SOLO EN MÓVIL (≤ 900 px) -->
+      <div id="sheetHandle" class="sheet-handle" role="button" tabindex="0" aria-label="Ajustar altura del panel">
+        <span class="sheet-pill"></span>
+        <span id="sheetStateLabel" class="sheet-label">⇅ Ajustar altura</span>
+      </div>
+
+      <!-- FLUJO GUIADO DE 3 PASOS (SOLO NIVEL PRINCIPIANTE) -->
+      <div id="beginnerPane" class="beginner-pane">
+        <div class="level-banner">
+          <span id="levelHintText">Elige foto, estilo visual y descarga tu SVG en segundos.</span>
+        </div>
+
+        <!-- PASO 1: TU IMAGEN -->
+        <section class="step-card">
+          <div class="step-head">
+            <span class="step-num">1</span>
+            <h3>Tu imagen</h3>
+          </div>
+          <button id="btnBeginnerPick" class="btn btn-primary btn-full" type="button">📷 Subir foto o usar cámara</button>
+          <p class="step-sub">O prueba al instante con una muestra:</p>
+          <div id="beginnerDemoStrip" class="beginner-demo-strip"></div>
+        </section>
+
+        <!-- PASO 2: ESTILO DE GRABADO VISUAL -->
+        <section class="step-card">
+          <div class="step-head">
+            <span class="step-num">2</span>
+            <h3>Elige estilo de grabado</h3>
+          </div>
+          <div id="beginnerStyleGrid" class="style-grid"></div>
+          <button id="btnBeginnerMoreStyles" class="btn-more-styles" type="button">
+            ▾ Ver los otros 10 estilos especializados (22 en total)
+          </button>
+          <div id="beginnerExtraWrap" class="extra-styles-wrap" hidden>
+            <div id="beginnerExtraGrid" class="extra-styles-grid"></div>
+          </div>
+        </section>
+
+        <!-- PASO 3: AJUSTE RÁPIDO Y DESCARGA -->
+        <section class="step-card">
+          <div class="step-head">
+            <span class="step-num">3</span>
+            <h3>Ajuste rápido y descarga</h3>
+          </div>
+
+          <label class="slider-field">
+            <div class="slider-head">
+              <span>Detalle / Densidad</span>
+              <output id="valMacroDensity">Equilibrado</output>
+            </div>
+            <input type="range" id="macroDensity" min="-50" max="50" step="2" value="0" />
+          </label>
+
+          <label class="slider-field">
+            <div class="slider-head">
+              <span>Contraste / Fuerza</span>
+              <output id="valMacroTone">Natural</output>
+            </div>
+            <input type="range" id="macroTone" min="-40" max="40" step="2" value="0" />
+          </label>
+
+          <div class="beginner-subblock">
+            <span class="mini-label">Gesto humano (mano del grabador)</span>
+            <div class="chaos-presets">
+              <button type="button" class="btn-mini b-chaos-btn active" data-chaos="machine">Máquina (0%)</button>
+              <button type="button" class="btn-mini b-chaos-btn" data-chaos="subtle">Buril sutil</button>
+              <button type="button" class="btn-mini b-chaos-btn" data-chaos="hand">Aguafuerte</button>
+              <button type="button" class="btn-mini b-chaos-btn" data-chaos="expressive">Punta seca</button>
+            </div>
+          </div>
+
+          <div class="beginner-subblock">
+            <span class="mini-label">Tamaño de plancha (mm)</span>
+            <div class="preset-row">
+              <button type="button" class="chip b-size-chip" data-w="100" data-h="100">100×100</button>
+              <button type="button" class="chip b-size-chip" data-w="148" data-h="210">A5</button>
+              <button type="button" class="chip b-size-chip active" data-w="150" data-h="225">150×225</button>
+              <button type="button" class="chip b-size-chip" data-w="210" data-h="297">A4</button>
+            </div>
+          </div>
+
+          <label class="checkbox-row" style="margin: 10px 0 12px;">
+            <input type="checkbox" id="beginnerMirrorToggle" />
+            <span>⇄ Espejar vista previa (matriz tórculo)</span>
+          </label>
+
+          <button id="btnBeginnerExport" class="btn btn-primary btn-full btn-export-hero" type="button" disabled>
+            ⬇ Descargar SVG listo para láser
+          </button>
+        </section>
+      </div>
+
+      <nav class="inspector-tabs" data-min-level="intermediate" role="tablist">
         <button class="tab-btn active" data-tab="capas" type="button">📐 Capas</button>
-        <button class="tab-btn" data-tab="zonas" type="button">🎨 Zonas</button>
+        <button class="tab-btn" data-tab="zonas" data-min-level="advanced" type="button">🎨 Zonas</button>
         <button class="tab-btn" data-tab="caos" type="button">🖐️ Caos</button>
         <button class="tab-btn" data-tab="tono" type="button">🎚️ Tono</button>
         <button class="tab-btn" data-tab="imagen" type="button">📁 Imagen</button>
@@ -315,23 +415,23 @@
             <input type="range" id="chaosTremor" min="0" max="0.60" step="0.01" value="0" />
           </label>
 
-          <label class="slider-field">
+          <label class="slider-field" data-min-level="advanced">
             <div class="slider-head"><span>Inicio / Final impreciso (sobrepaso)</span><output id="valChaosOvershoot">0.00 mm</output></div>
             <input type="range" id="chaosOvershoot" min="0" max="2.50" step="0.05" value="0" />
           </label>
 
-          <label class="slider-field">
+          <label class="slider-field" data-min-level="advanced">
             <div class="slider-head"><span>Deriva angular de muñeca</span><output id="valChaosAngle">0.0°</output></div>
             <input type="range" id="chaosAngle" min="0" max="10.0" step="0.1" value="0" />
           </label>
 
-          <label class="slider-field">
+          <label class="slider-field" data-min-level="advanced">
             <div class="slider-head"><span>Fatiga y saltos de aguja</span><output id="valChaosFatigue">0%</output></div>
             <input type="range" id="chaosFatigue" min="0" max="60" step="1" value="0" />
           </label>
         </section>
 
-        <section class="card">
+        <section class="card" data-min-level="advanced">
           <h3>Semilla de Variación</h3>
           <label class="slider-field">
             <div class="slider-head"><span>Semilla (determinista al exportar)</span><output id="valChaosSeed">42</output></div>
@@ -349,44 +449,44 @@
       <div class="tab-pane" id="tab-tono">
         <section class="card">
           <h3>Histograma y limpieza</h3>
-          <div class="histogram-box">
+          <div class="histogram-box" data-min-level="advanced">
             <canvas id="histCanvas" width="290" height="62"></canvas>
             <div class="hist-legend"><span>Blanco 0%</span><span>Umbrales capas</span><span>Negro 100%</span></div>
           </div>
 
-          <label class="slider-field">
+          <label class="slider-field" data-min-level="advanced">
             <div class="slider-head"><span>Limpieza Bilateral (conserva bordes)</span><output id="valBilateral">25</output></div>
             <input type="range" id="bilateral" min="0" max="100" value="25" />
           </label>
-          <label class="slider-field">
-            <div class="slider-head"><span>Micro-contraste local (CLAHE)</span><output id="valClahe">20</output></div>
-            <input type="range" id="clahe" min="0" max="100" value="20" />
+          <label class="slider-field" data-min-level="advanced">
+            <div class="slider-head"><span>Micro-contraste local (CLAHE)</span><output id="valClahe">0</output></div>
+            <input type="range" id="clahe" min="0" max="100" value="0" />
           </label>
           <label class="slider-field">
-            <div class="slider-head"><span>Punto blanco (limpiar fondo)</span><output id="valWhitePt">95%</output></div>
-            <input type="range" id="whitePoint" min="60" max="100" value="95" />
+            <div class="slider-head"><span>Punto blanco (limpiar fondo)</span><output id="valWhitePt">98%</output></div>
+            <input type="range" id="whitePoint" min="60" max="100" value="98" />
           </label>
           <label class="slider-field">
-            <div class="slider-head"><span>Punto negro (forzar negros)</span><output id="valBlackPt">5%</output></div>
-            <input type="range" id="blackPoint" min="0" max="45" value="5" />
+            <div class="slider-head"><span>Punto negro (forzar negros)</span><output id="valBlackPt">2%</output></div>
+            <input type="range" id="blackPoint" min="0" max="45" value="2" />
           </label>
           <label class="slider-field">
-            <div class="slider-head"><span>Contraste</span><output id="valContrast">18</output></div>
-            <input type="range" id="contrast" min="-60" max="90" value="18" />
+            <div class="slider-head"><span>Contraste</span><output id="valContrast">6</output></div>
+            <input type="range" id="contrast" min="-60" max="90" value="6" />
           </label>
-          <label class="slider-field">
+          <label class="slider-field" data-min-level="advanced">
             <div class="slider-head"><span>Gamma tonal</span><output id="valGamma">1.00</output></div>
             <input type="range" id="gamma" min="0.4" max="2.4" step="0.05" value="1.0" />
           </label>
-          <label class="slider-field">
+          <label class="slider-field" data-min-level="advanced">
             <div class="slider-head"><span>Enfoque (nitidez)</span><output id="valSharpen">45</output></div>
             <input type="range" id="sharpen" min="0" max="100" value="45" />
           </label>
-          <label class="slider-field">
+          <label class="slider-field" data-min-level="advanced">
             <div class="slider-head"><span>Suavizar grano / bokeh</span><output id="valBlur">0</output></div>
             <input type="range" id="blur" min="0" max="4" step="1" value="0" />
           </label>
-          <label class="slider-field">
+          <label class="slider-field" data-min-level="advanced">
             <div class="slider-head"><span>Recortar márgenes (%)</span><output id="valCrop">0%</output></div>
             <input type="range" id="cropMargin" min="0" max="20" step="1" value="0" />
           </label>
@@ -432,7 +532,7 @@
 
         <section class="card">
           <h3>Láser, Tórculo y Recetas</h3>
-          <label class="slider-field">
+          <label class="slider-field" data-min-level="advanced">
             <div class="slider-head"><span>Simplificación nodos RDP (mm)</span><output id="valRdp">0.035 mm</output></div>
             <input type="range" id="rdpTolerance" min="0" max="0.12" step="0.005" value="0.035" />
           </label>
@@ -445,12 +545,12 @@
               <input type="checkbox" id="includeRegBorder" checked />
               <span>Incluir marco de registro exterior</span>
             </label>
-            <label class="checkbox-row">
+            <label class="checkbox-row" data-min-level="advanced">
               <input type="checkbox" id="optimizePaths" checked />
               <span>Optimizar recorrido láser al exportar</span>
             </label>
           </div>
-          <div class="btn-row">
+          <div class="btn-row" data-min-level="advanced">
             <button id="btnSaveJson" class="btn btn-secondary" type="button">💾 Guardar receta</button>
             <button id="btnLoadJson" class="btn btn-secondary" type="button">📂 Cargar receta</button>
             <input type="file" id="jsonInput" accept=".json,application/json" hidden />
@@ -475,19 +575,19 @@
       <div class="layer-head">
         <button class="btn-fold" title="Plegar / desplegar ajustes" type="button">▾</button>
         <button class="btn-eye" title="Mostrar / ocultar capa" type="button">👁</button>
-        <button class="btn-solo" title="Aislar solo esta capa (Solo)" type="button">S</button>
-        <button class="btn-chaos-layer active" title="Aplicar / excluir Gesto Humano (Caos) en esta capa" type="button">🖐</button>
+        <button class="btn-solo" data-min-level="advanced" title="Aislar solo esta capa (Solo)" type="button">S</button>
+        <button class="btn-chaos-layer active" data-min-level="advanced" title="Aplicar / excluir Gesto Humano (Caos) en esta capa" type="button">🖐</button>
         <input type="color" class="layer-color" title="Color de trazo" />
         <input type="text" class="layer-name" value="Pasada" />
         <div class="layer-head-actions">
           <button class="btn-mini btn-dl-single" title="Descargar solo esta capa como SVG" type="button">⬇</button>
-          <button class="btn-mini btn-dup" title="Duplicar capa" type="button">⧉</button>
+          <button class="btn-mini btn-dup" data-min-level="advanced" title="Duplicar capa" type="button">⧉</button>
           <button class="btn-mini btn-del" title="Eliminar capa" type="button">✕</button>
         </div>
       </div>
 
       <div class="layer-body">
-        <div class="grid-2" style="margin-bottom:6px;">
+        <div class="grid-2" data-min-level="advanced" style="margin-bottom:6px;">
           <label class="field">
             <span>Zona (Trazo entero)</span>
             <select class="layer-zone">
@@ -544,7 +644,7 @@
           </select>
         </label>
 
-        <div class="grid-2">
+        <div class="grid-2" data-min-level="advanced">
           <label class="slider-field compact-slider">
             <div class="slider-head"><span>Desde</span><output class="out-min">30%</output></div>
             <input type="range" class="layer-min" min="3" max="96" step="1" value="30" />
@@ -751,5 +851,6 @@
   <script src="chaosEngine.js"></script>
   <script src="vectorEngine.js"></script>
   <script src="app.js"></script>
+  <script src="levels.js"></script>
 </body>
 </html>

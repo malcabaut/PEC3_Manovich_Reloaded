@@ -847,3 +847,417 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
     padding: 8px;
   }
 }
+
+
+/* ============================================================================
+   BURILÁSER V7 — 3 NIVELES PROGRESIVOS + GALERÍA VISUAL + MOBILE-FIRST
+   ============================================================================ */
+
+.v-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: rgba(217, 119, 54, 0.2);
+  border: 1px solid rgba(217, 119, 54, 0.5);
+  color: #f8c39b;
+  vertical-align: middle;
+}
+
+.btn-primary-sm {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.btn-primary-sm:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.btn-primary-sm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* CONMUTADOR DE 3 NIVELES EN CABECERA */
+.level-switcher {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.level-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+.level-btn:hover {
+  color: var(--text);
+}
+.level-btn.active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 1px 6px rgba(217, 119, 54, 0.4);
+}
+
+/* REGLAS DECLARATIVAS DE VISIBILIDAD POR NIVEL */
+body[data-level="beginner"] [data-min-level="intermediate"],
+body[data-level="beginner"] [data-min-level="advanced"],
+body[data-level="beginner"] [data-only-level="intermediate"],
+body[data-level="beginner"] .tab-pane {
+  display: none !important;
+}
+body[data-level="intermediate"] [data-min-level="advanced"],
+body[data-level="intermediate"] #beginnerPane {
+  display: none !important;
+}
+body[data-level="advanced"] #beginnerPane,
+body[data-level="advanced"] [data-only-level="intermediate"] {
+  display: none !important;
+}
+
+/* En Nivel Intermedio, simplificar controles ultra-técnicos dentro de tarjetas de capa */
+body[data-level="intermediate"] .param-dots-row .layer-dotjitter,
+body[data-level="intermediate"] .param-dots-row .layer-dotrotjitter,
+body[data-level="intermediate"] .param-dots-row .layer-dottonescale {
+  opacity: 0.9;
+}
+
+/* FLUJO GUIADO DE 3 PASOS (NIVEL PRINCIPIANTE) */
+.beginner-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 22px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.level-banner {
+  font-size: 11.5px;
+  color: #c8d1dc;
+  background: rgba(217, 119, 54, 0.1);
+  border: 1px solid rgba(217, 119, 54, 0.3);
+  border-radius: 8px;
+  padding: 7px 10px;
+  line-height: 1.35;
+}
+
+.step-card {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 12px;
+}
+
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+.step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.step-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.step-sub {
+  margin: 9px 0 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.btn-full {
+  width: 100%;
+  justify-content: center;
+  padding: 10px 12px !important;
+  font-size: 12.5px !important;
+}
+
+.btn-export-hero {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  padding: 12px 14px !important;
+  box-shadow: 0 4px 14px rgba(217, 119, 54, 0.32);
+}
+
+.beginner-demo-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.beginner-demo-strip .demo-btn {
+  min-height: 54px;
+}
+
+/* GALERÍA VISUAL DE 12 TARJETAS SVG */
+.style-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+.style-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: rgba(12, 15, 22, 0.65);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+.style-card:hover {
+  border-color: rgba(217, 119, 54, 0.65);
+  background: rgba(217, 119, 54, 0.1);
+}
+.style-card.active {
+  border-color: var(--accent);
+  background: rgba(217, 119, 54, 0.2);
+  box-shadow: 0 0 0 1px rgba(217, 119, 54, 0.45);
+}
+
+.style-card-art {
+  width: 100%;
+  height: 36px;
+  border-radius: 6px;
+  background: #f5f1e8;
+  color: #1c1b18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2px 4px;
+}
+.style-card-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.style-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.style-card-text strong {
+  font-size: 11.5px;
+  line-height: 1.2;
+  color: #f3f6fa;
+}
+.style-card-text span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.btn-more-styles {
+  width: 100%;
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px dashed var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.btn-more-styles:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.extra-styles-wrap {
+  margin-top: 8px;
+}
+.extra-styles-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.extra-style-pill {
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.extra-style-pill.active,
+.extra-style-pill:hover {
+  border-color: var(--accent);
+  background: rgba(217, 119, 54, 0.2);
+}
+
+.beginner-subblock {
+  margin-top: 10px;
+}
+.mini-label {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+/* TIRADOR BOTTOM-SHEET (OCULTO EN ESCRITORIO, VISIBLE EN MÓVIL) */
+.sheet-handle {
+  display: none;
+}
+
+/* ============================================================================
+   MEJORAS MOBILE-FIRST V7 (≤ 900 px + PANTALLAS TÁCTILES)
+   ============================================================================ */
+@media (max-width: 900px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    gap: 6px;
+    padding: 7px 9px;
+  }
+
+  .brand h1 {
+    font-size: 14px;
+  }
+
+  .level-switcher {
+    order: 2;
+    margin-left: auto;
+  }
+  .level-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  .topbar-actions {
+    order: 3;
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .segmented {
+    order: 4;
+  }
+
+  /* Bottom-Sheet de 3 alturas en móvil */
+  .sheet-handle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 0 6px;
+    background: rgba(255, 255, 255, 0.03);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .sheet-pill {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .sheet-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+  }
+
+  body[data-sheet="compact"] .viewport-area {
+    flex: 1 1 66%;
+  }
+  body[data-sheet="compact"] .inspector-panel {
+    flex: 0 0 34%;
+  }
+
+  body[data-sheet="normal"] .viewport-area {
+    flex: 1 1 46%;
+  }
+  body[data-sheet="normal"] .inspector-panel {
+    flex: 1 1 54%;
+  }
+
+  body[data-sheet="expanded"] .viewport-area {
+    flex: 0 0 24%;
+    min-height: 140px;
+  }
+  body[data-sheet="expanded"] .inspector-panel {
+    flex: 1 1 76%;
+  }
+
+  /* En Nivel Principiante móvil, aún más espacio para tapiz y botones cómodos */
+  body[data-level="beginner"] .topbar-actions {
+    width: auto;
+    order: 3;
+  }
+  body[data-level="beginner"] .level-switcher {
+    order: 4;
+    width: 100%;
+    justify-content: space-between;
+  }
+  body[data-level="beginner"] .level-btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
+  .app-footer {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .level-btn,
+  .seg-btn,
+  .b-chaos-btn,
+  .b-size-chip,
+  .btn-more-styles,
+  .extra-style-pill {
+    min-height: 36px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+}

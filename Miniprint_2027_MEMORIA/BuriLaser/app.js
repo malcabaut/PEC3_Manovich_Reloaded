@@ -89,8 +89,9 @@
       makeLayer({ name: "02 Mordida Profunda Negros (opcional 2×)", pattern: "ink_intaglio", zone: "all", minThresh: 72, maxThresh: 100, spacing: 0.28, angle: 34, maxRings: 4, passes: 2, color: "#000000", enabled: false }),
     ],
     punteado_laser: [
-      makeLayer({ name: "01 Punteado Láser (Solo Puntos 5–100%)", pattern: "laser_dots", zone: "all", minThresh: 5, maxThresh: 100, spacing: 0.36, passes: 1, color: "#0b0b0b" }),
-      makeLayer({ name: "02 Refuerzo Negros Punteado (opcional 2×)", pattern: "laser_dots", zone: "all", minThresh: 72, maxThresh: 100, spacing: 0.30, passes: 2, color: "#000000", enabled: false }),
+      makeLayer({ name: "01 Punteado Láser (5–100%)", pattern: "laser_dots", zone: "all", minThresh: 5, maxThresh: 100, spacing: 0.34, passes: 1, color: "#141414" }),
+      makeLayer({ name: "02 Refuerzo Sombras (70–100%)", pattern: "laser_dots", zone: "all", minThresh: 70, maxThresh: 100, spacing: 0.24, passes: 1, color: "#090909" }),
+      makeLayer({ name: "03 Negro Absoluto Punteado (91–100%)", pattern: "laser_dots", zone: "all", minThresh: 91, maxThresh: 100, spacing: 0.14, passes: 2, color: "#000000" }),
     ],
     taller_zonas: [
       makeLayer({ name: "01 Zona A (Fondo): Puntillismo Blue-Noise", pattern: "bluenoise", zone: "bg", minThresh: 5, maxThresh: 92, spacing: 0.64, passes: 1, color: "#5c6470" }),
@@ -102,15 +103,24 @@
       makeLayer({ name: "07 Zona C: Contornos pliegues", pattern: "edges", zone: "garment", minThresh: 30, maxThresh: 100, spacing: 0.42, passes: 1, color: "#000000" }),
     ],
     trazos_reales_estampa: [
-      makeLayer({ name: "01 Zona A (Fondo): Puntillismo Blue-Noise", pattern: "bluenoise", zone: "bg", minThresh: 5, maxThresh: 90, spacing: 0.66, passes: 1, color: "#646b75" }),
-      makeLayer({ name: "02 Trazos Reales de Tinta (Principal)", pattern: "ink_ridges", zone: "all", minThresh: 20, maxThresh: 100, spacing: 0.35, passes: 1, color: "#121212" }),
-      makeLayer({ name: "03 Trazos Reales Intensos (Negro 2×)", pattern: "ink_ridges", zone: "garment", minThresh: 54, maxThresh: 100, spacing: 0.30, passes: 2, color: "#000000" }),
-      makeLayer({ name: "04 Zona B (Reserva): Contorno fino", pattern: "edges", zone: "face", minThresh: 22, maxThresh: 100, spacing: 0.32, passes: 1, color: "#000000" }),
+      makeLayer({ name: "01 Base Puntillismo Blue-Noise (5%+)", pattern: "bluenoise", zone: "all", minThresh: 5, maxThresh: 100, spacing: 0.42, passes: 1, color: "#4e5560" }),
+      makeLayer({ name: "02 Trazos Reales de Tinta (Centerline)", pattern: "ink_ridges", zone: "all", minThresh: 62, maxThresh: 100, spacing: 0.68, passes: 1, color: "#141414" }),
+      makeLayer({ name: "03 Transición Aguafuerte (-35°, 62%+)", pattern: "etching", zone: "all", minThresh: 62, maxThresh: 100, spacing: 0.56, angle: -35, amp: 0.35, passes: 1, color: "#1c1a18" }),
+      makeLayer({ name: "04 Sombra Profunda (+35°, 80%+)", pattern: "etching", zone: "all", minThresh: 80, maxThresh: 100, spacing: 0.28, angle: 35, amp: 0.28, passes: 1, color: "#090909" }),
+      makeLayer({ name: "05 Negro Absoluto (0°, 94%+)", pattern: "etching", zone: "all", minThresh: 94, maxThresh: 100, spacing: 0.16, angle: 0, amp: 0.20, passes: 2, color: "#000000" }),
+      makeLayer({ name: "06 Contorno fino (Aguja)", pattern: "edges", zone: "all", minThresh: 24, maxThresh: 100, spacing: 0.38, passes: 1, color: "#000000" }),
     ],
     talla_modulada: [
-      makeLayer({ name: "01 Talla Modulada Continua (-35°)", pattern: "variable_engraving", zone: "all", minThresh: 16, maxThresh: 100, spacing: 0.65, angle: -35, amp: 1.1, passes: 1, color: "#1c1f26" }),
-      makeLayer({ name: "02 Cruzado Profundo Modulado (+55°)", pattern: "variable_engraving", zone: "garment", minThresh: 58, maxThresh: 100, spacing: 0.55, angle: 55, amp: 0.9, passes: 2, color: "#000000" }),
-      makeLayer({ name: "03 Contornos y Aguja", pattern: "edges", zone: "all", minThresh: 26, maxThresh: 100, spacing: 0.40, passes: 1, color: "#000000" }),
+      makeLayer({ name: "01 Buril luces 10% (-35°, 6%+)", pattern: "variable_engraving", zone: "all", minThresh: 6, maxThresh: 100, spacing: 1.45, angle: -35, amp: 0.85, passes: 1, color: "#4c525e" }),
+      makeLayer({ name: "02 Buril suave 20% (-35°, 16%+)", pattern: "variable_engraving", zone: "all", minThresh: 16, maxThresh: 100, spacing: 1.00, angle: -35, amp: 0.95, passes: 1, color: "#363b45" }),
+      makeLayer({ name: "03 Buril medio 30% (-35°, 26%+)", pattern: "variable_engraving", zone: "all", minThresh: 26, maxThresh: 100, spacing: 0.72, angle: -35, amp: 1.02, passes: 1, color: "#252932" }),
+      makeLayer({ name: "04 Buril firme 40% (-35°, 36%+)", pattern: "variable_engraving", zone: "all", minThresh: 36, maxThresh: 100, spacing: 0.52, angle: -35, amp: 1.05, passes: 1, color: "#1d2129" }),
+      makeLayer({ name: "05 Cruzado suave (+55°, 46%+)", pattern: "variable_engraving", zone: "all", minThresh: 46, maxThresh: 100, spacing: 0.66, angle: 55, amp: 0.85, passes: 1, color: "#181b21" }),
+      makeLayer({ name: "06 Cruzado medio (-5°, 60%+)", pattern: "variable_engraving", zone: "all", minThresh: 60, maxThresh: 100, spacing: 0.50, angle: -5, amp: 0.70, passes: 1, color: "#111317" }),
+      makeLayer({ name: "07 Sombra profunda (+25°, 75%+)", pattern: "variable_engraving", zone: "all", minThresh: 75, maxThresh: 100, spacing: 0.34, angle: 25, amp: 0.50, passes: 1, color: "#0a0a0a" }),
+      makeLayer({ name: "08 Sombra cerrada (-65°, 86%+)", pattern: "variable_engraving", zone: "all", minThresh: 86, maxThresh: 100, spacing: 0.24, angle: -65, amp: 0.35, passes: 1, color: "#050505" }),
+      makeLayer({ name: "09 Negro Absoluto Buril (+85°, 95%+)", pattern: "variable_engraving", zone: "all", minThresh: 95, maxThresh: 100, spacing: 0.16, angle: 85, amp: 0.20, passes: 2, color: "#000000" }),
+      makeLayer({ name: "10 Contornos y Aguja", pattern: "edges", zone: "all", minThresh: 24, maxThresh: 100, spacing: 0.38, passes: 1, color: "#000000" }),
     ],
     cruzado_adaptativo: [
       makeLayer({ name: "01 Zona A (Fondo): Aguatinta Blue-Noise", pattern: "bluenoise", zone: "bg", minThresh: 5, maxThresh: 92, spacing: 0.68, passes: 1, color: "#5e6570" }),
@@ -118,86 +128,122 @@
       makeLayer({ name: "03 Aguja fina detalles", pattern: "edges", zone: "all", minThresh: 20, maxThresh: 100, spacing: 0.35, passes: 1, color: "#000000" }),
     ],
     bluenoise_puro: [
-      makeLayer({ name: "01 Blue-Noise Medios Tonos", pattern: "bluenoise", zone: "all", minThresh: 14, maxThresh: 72, spacing: 0.62, passes: 1, color: "#444850" }),
-      makeLayer({ name: "02 Blue-Noise Sombras Densas (2×)", pattern: "bluenoise", zone: "all", minThresh: 55, maxThresh: 100, spacing: 0.42, passes: 2, color: "#000000" }),
-      makeLayer({ name: "03 Dibujo de Aguja", pattern: "edges", zone: "all", minThresh: 24, maxThresh: 100, spacing: 0.38, passes: 1, color: "#000000" }),
+      makeLayer({ name: "01 Blue-Noise Continuo (5–100%)", pattern: "bluenoise", zone: "all", minThresh: 5, maxThresh: 100, spacing: 0.34, passes: 1, color: "#141414" }),
+      makeLayer({ name: "02 Grano Profundo (85%+)", pattern: "mezzotint", zone: "all", minThresh: 85, maxThresh: 100, spacing: 0.22, flowLen: 5, passes: 1, color: "#0b0b0b" }),
+      makeLayer({ name: "03 Grano Negro Absoluto (95%+)", pattern: "mezzotint", zone: "all", minThresh: 95, maxThresh: 100, spacing: 0.11, flowLen: 4, passes: 2, color: "#000000" }),
+      makeLayer({ name: "04 Dibujo de Aguja", pattern: "edges", zone: "all", minThresh: 24, maxThresh: 100, spacing: 0.38, passes: 1, color: "#000000" }),
     ],
     aguafuerte_clasico: [
-      makeLayer({ name: "01 Aguatinta veladura (14–44%)", pattern: "aquatint", minThresh: 14, maxThresh: 44, spacing: 0.62, passes: 1, color: "#615b52" }),
-      makeLayer({ name: "02 Aguafuerte orgánico (-28°)", pattern: "etching", minThresh: 42, maxThresh: 100, spacing: 0.62, angle: -28, amp: 0.55, passes: 1, color: "#26221e" }),
-      makeLayer({ name: "03 Aguafuerte cruzado (+24°)", pattern: "etching", minThresh: 60, maxThresh: 100, spacing: 0.48, angle: 24, amp: 0.45, passes: 1, color: "#14120f" }),
-      makeLayer({ name: "04 Sombra profunda (-58°)", pattern: "etching", minThresh: 74, maxThresh: 100, spacing: 0.34, angle: -58, amp: 0.35, passes: 2, color: "#0a0908" }),
-      makeLayer({ name: "05 Negro Absoluto (+72°)", pattern: "etching", minThresh: 84, maxThresh: 100, spacing: 0.28, angle: 72, amp: 0.30, passes: 2, color: "#000000" }),
-      makeLayer({ name: "06 Dibujo de Aguja / Punta seca", pattern: "edges", minThresh: 26, maxThresh: 100, spacing: 0.42, passes: 1, color: "#000000" }),
+      makeLayer({ name: "01 Aguatinta veladura (5–64%)", pattern: "aquatint", minThresh: 5, maxThresh: 64, spacing: 0.48, passes: 1, color: "#5e5850" }),
+      makeLayer({ name: "02 Aguafuerte suave (-28°, 34%+)", pattern: "etching", minThresh: 34, maxThresh: 100, spacing: 0.76, angle: -28, amp: 0.50, passes: 1, color: "#2b2622" }),
+      makeLayer({ name: "03 Aguafuerte cruzado (+24°, 52%+)", pattern: "etching", minThresh: 52, maxThresh: 100, spacing: 0.58, angle: 24, amp: 0.42, passes: 1, color: "#191613" }),
+      makeLayer({ name: "04 Sombra profunda (-58°, 68%+)", pattern: "etching", minThresh: 68, maxThresh: 100, spacing: 0.46, angle: -58, amp: 0.35, passes: 1, color: "#0f0d0c" }),
+      makeLayer({ name: "05 Sombra cerrada (+72°, 82%+)", pattern: "etching", minThresh: 82, maxThresh: 100, spacing: 0.34, angle: 72, amp: 0.28, passes: 1, color: "#070707" }),
+      makeLayer({ name: "06 Negro Absoluto (0°, 95%+)", pattern: "etching", minThresh: 95, maxThresh: 100, spacing: 0.16, angle: 0, amp: 0.18, passes: 2, color: "#000000" }),
+      makeLayer({ name: "07 Dibujo de Aguja / Punta seca", pattern: "edges", minThresh: 26, maxThresh: 100, spacing: 0.42, passes: 1, color: "#000000" }),
     ],
     negro_absoluto_hd: [
-      makeLayer({ name: "01 Tono suave (-42°)", pattern: "lines", minThresh: 22, spacing: 0.95, angle: -42, passes: 1, color: "#525866" }),
-      makeLayer({ name: "02 Sombra media (+42°)", pattern: "lines", minThresh: 38, spacing: 0.78, angle: 42, passes: 1, color: "#343a40" }),
-      makeLayer({ name: "03 Sombra profunda (0°)", pattern: "lines", minThresh: 52, spacing: 0.58, angle: 0, passes: 1, color: "#212529" }),
-      makeLayer({ name: "04 Negro intenso (90°)", pattern: "lines", minThresh: 64, spacing: 0.45, angle: 90, passes: 1, color: "#141414" }),
-      makeLayer({ name: "05 Negro Absoluto A (-20°)", pattern: "lines", minThresh: 73, spacing: 0.34, angle: -20, passes: 2, color: "#0a0a0a" }),
-      makeLayer({ name: "06 Negro Absoluto B (+70°)", pattern: "lines", minThresh: 80, spacing: 0.28, angle: 70, passes: 2, color: "#050505" }),
-      makeLayer({ name: "07 Núcleo Extremo (-65°)", pattern: "lines", minThresh: 86, spacing: 0.24, angle: -65, passes: 3, color: "#000000" }),
-      makeLayer({ name: "08 Contornos y Tipografía", pattern: "contours", minThresh: 48, spacing: 0.42, passes: 1, color: "#000000" }),
+      makeLayer({ name: "01 Luces 10% (-42°)", pattern: "lines", minThresh: 5, spacing: 1.25, angle: -42, passes: 1, color: "#5e6573" }),
+      makeLayer({ name: "02 Tono 20% (-42°)", pattern: "lines", minThresh: 16, spacing: 0.88, angle: -42, passes: 1, color: "#4a505c" }),
+      makeLayer({ name: "03 Tono 30% (+42°)", pattern: "lines", minThresh: 26, spacing: 0.86, angle: 42, passes: 1, color: "#3b404a" }),
+      makeLayer({ name: "04 Tono 40% (0°)", pattern: "lines", minThresh: 36, spacing: 0.78, angle: 0, passes: 1, color: "#2c3038" }),
+      makeLayer({ name: "05 Tono 50% (90°)", pattern: "lines", minThresh: 47, spacing: 0.66, angle: 90, passes: 1, color: "#212529" }),
+      makeLayer({ name: "06 Tono 60% (-20°)", pattern: "lines", minThresh: 58, spacing: 0.52, angle: -20, passes: 1, color: "#181818" }),
+      makeLayer({ name: "07 Tono 70% (+70°)", pattern: "lines", minThresh: 68, spacing: 0.42, angle: 70, passes: 1, color: "#111111" }),
+      makeLayer({ name: "08 Tono 80% (-65°)", pattern: "lines", minThresh: 78, spacing: 0.30, angle: -65, passes: 1, color: "#0a0a0a" }),
+      makeLayer({ name: "09 Tono 90% (+25°)", pattern: "lines", minThresh: 87, spacing: 0.22, angle: 25, passes: 1, color: "#050505" }),
+      makeLayer({ name: "10 Negro Absoluto 100% (-10°)", pattern: "lines", minThresh: 95, spacing: 0.15, angle: -10, passes: 2, color: "#000000" }),
+      makeLayer({ name: "11 Contornos y Aguja (24%+)", pattern: "edges", minThresh: 24, spacing: 0.38, passes: 1, color: "#000000" }),
     ],
     circulos_multianillo: [
-      makeLayer({ name: "01 Círculos Multi-Anillo (medios)", pattern: "multiring", minThresh: 18, spacing: 1.05, maxRings: 4, passes: 1, color: "#1f242d" }),
-      makeLayer({ name: "02 Círculos Negro Absoluto (2×)", pattern: "multiring", minThresh: 64, spacing: 0.72, maxRings: 5, passes: 2, color: "#000000" }),
-      makeLayer({ name: "03 Contornos definición", pattern: "contours", minThresh: 50, spacing: 0.45, passes: 1, color: "#000000" }),
+      makeLayer({ name: "01 Círculos Multi-Anillo Continuo (6%+)", pattern: "multiring", minThresh: 6, spacing: 0.92, maxRings: 6, passes: 1, color: "#1c2028" }),
+      makeLayer({ name: "02 Círculos Negro Absoluto (88%+)", pattern: "multiring", minThresh: 88, spacing: 0.44, maxRings: 6, passes: 2, color: "#000000" }),
+      makeLayer({ name: "03 Contornos y Aguja (24%+)", pattern: "edges", minThresh: 24, spacing: 0.38, passes: 1, color: "#000000" }),
     ],
     microespiral_circulos: [
-      makeLayer({ name: "01 Micro-Espirales continuas", pattern: "cellspiral", minThresh: 18, spacing: 1.05, maxRings: 4, passes: 1, color: "#181818" }),
-      makeLayer({ name: "02 Refuerzo Negro Espiral", pattern: "cellspiral", minThresh: 68, spacing: 0.75, maxRings: 5, passes: 2, color: "#000000" }),
-      makeLayer({ name: "03 Contornos finos", pattern: "contours", minThresh: 52, spacing: 0.48, passes: 1, color: "#8f1d21" }),
+      makeLayer({ name: "01 Micro-Espirales Luces (6%+)", pattern: "cellspiral", minThresh: 6, spacing: 1.05, maxRings: 5, passes: 1, color: "#282828" }),
+      makeLayer({ name: "02 Micro-Espirales Medios (46%+)", pattern: "cellspiral", minThresh: 46, spacing: 0.78, maxRings: 5, passes: 1, color: "#141414" }),
+      makeLayer({ name: "03 Micro-Espirales Sombras (76%+)", pattern: "cellspiral", minThresh: 76, spacing: 0.52, maxRings: 6, passes: 1, color: "#080808" }),
+      makeLayer({ name: "04 Micro-Espirales Negro Absoluto (94%+)", pattern: "cellspiral", minThresh: 94, spacing: 0.34, maxRings: 6, passes: 2, color: "#000000" }),
+      makeLayer({ name: "05 Contornos y Aguja (24%+)", pattern: "edges", minThresh: 24, spacing: 0.38, passes: 1, color: "#8f1d21" }),
     ],
     flow_xilografia: [
-      makeLayer({ name: "01 Flujo orgánico principal", pattern: "flow", minThresh: 22, spacing: 0.80, angle: 0, flowLen: 16, passes: 1, color: "#2b2b2b" }),
-      makeLayer({ name: "02 Flujo cruzado (90° forma)", pattern: "flow", minThresh: 54, spacing: 0.65, angle: 90, flowLen: 10, passes: 1, color: "#111111" }),
-      makeLayer({ name: "03 Negro Absoluto flujo (2×)", pattern: "flow", minThresh: 74, spacing: 0.45, angle: 45, flowLen: 8, passes: 2, color: "#000000" }),
-      makeLayer({ name: "04 Contornos xilografía", pattern: "contours", minThresh: 48, spacing: 0.45, passes: 1, color: "#000000" }),
+      makeLayer({ name: "01 Flujo luces (6%+)", pattern: "flow", minThresh: 6, spacing: 1.35, angle: 0, flowLen: 15, passes: 1, color: "#525252" }),
+      makeLayer({ name: "02 Flujo suave (18%+)", pattern: "flow", minThresh: 18, spacing: 0.96, angle: 0, flowLen: 14, passes: 1, color: "#363636" }),
+      makeLayer({ name: "03 Flujo medio (30%+)", pattern: "flow", minThresh: 30, spacing: 0.68, angle: 0, flowLen: 13, passes: 1, color: "#222222" }),
+      makeLayer({ name: "04 Flujo cruzado (90°, 48%+)", pattern: "flow", minThresh: 48, spacing: 0.56, angle: 90, flowLen: 11, passes: 1, color: "#141414" }),
+      makeLayer({ name: "05 Sombra media (45°, 62%+)", pattern: "flow", minThresh: 62, spacing: 0.46, angle: 45, flowLen: 9, passes: 1, color: "#0e0e0e" }),
+      makeLayer({ name: "06 Sombra profunda (-45°, 76%+)", pattern: "flow", minThresh: 76, spacing: 0.30, angle: -45, flowLen: 8, passes: 1, color: "#070707" }),
+      makeLayer({ name: "07 Negro Absoluto (0°, 95%+)", pattern: "flow", minThresh: 95, spacing: 0.15, angle: 0, flowLen: 6, passes: 2, color: "#000000" }),
+      makeLayer({ name: "08 Contornos y Aguja (24%+)", pattern: "edges", minThresh: 24, spacing: 0.38, passes: 1, color: "#000000" }),
     ],
     guilloche_billete: [
-      makeLayer({ name: "01 Guilloché horizontal (0°)", pattern: "guilloche", minThresh: 16, spacing: 1.05, angle: 0, amp: 1.4, freq: 0.55, passes: 1, color: "#1d3557" }),
-      makeLayer({ name: "02 Guilloché cruzado (-30°)", pattern: "guilloche", minThresh: 52, spacing: 0.85, angle: -30, amp: 1.2, freq: 0.65, passes: 1, color: "#111111" }),
-      makeLayer({ name: "03 Negro Absoluto (+60°)", pattern: "lines", minThresh: 76, spacing: 0.36, angle: 60, passes: 2, color: "#000000" }),
-      makeLayer({ name: "04 Contornos nítidos", pattern: "contours", minThresh: 50, spacing: 0.45, passes: 1, color: "#000000" }),
+      makeLayer({ name: "01 Guilloché luces (0°, 6%+)", pattern: "guilloche", minThresh: 6, spacing: 1.35, angle: 0, amp: 1.10, freq: 0.50, passes: 1, color: "#2b4a73" }),
+      makeLayer({ name: "02 Guilloché medio (0°, 24%+)", pattern: "guilloche", minThresh: 24, spacing: 0.88, angle: 0, amp: 1.30, freq: 0.58, passes: 1, color: "#1d3557" }),
+      makeLayer({ name: "03 Guilloché cruzado (-30°, 48%+)", pattern: "guilloche", minThresh: 48, spacing: 0.68, angle: -30, amp: 1.15, freq: 0.65, passes: 1, color: "#141414" }),
+      makeLayer({ name: "04 Sombra media (+30°, 64%+)", pattern: "lines", minThresh: 64, spacing: 0.50, angle: 30, passes: 1, color: "#0e0e0e" }),
+      makeLayer({ name: "05 Sombra profunda (+60°, 78%+)", pattern: "lines", minThresh: 78, spacing: 0.30, angle: 60, passes: 1, color: "#070707" }),
+      makeLayer({ name: "06 Negro Absoluto (-60°, 95%+)", pattern: "lines", minThresh: 95, spacing: 0.16, angle: -60, passes: 2, color: "#000000" }),
+      makeLayer({ name: "07 Contornos y Aguja (24%+)", pattern: "edges", minThresh: 24, spacing: 0.38, passes: 1, color: "#000000" }),
     ],
     mezzotinta_negra: [
-      makeLayer({ name: "01 Grano aguatinta suave", pattern: "mezzotint", minThresh: 18, spacing: 0.95, flowLen: 8, passes: 1, color: "#3d3d3d" }),
-      makeLayer({ name: "02 Grano mezzotinta medio", pattern: "mezzotint", minThresh: 46, spacing: 0.68, flowLen: 7, passes: 1, color: "#181818" }),
-      makeLayer({ name: "03 Negro Absoluto cruzado", pattern: "mezzotint", minThresh: 72, spacing: 0.48, flowLen: 6, passes: 2, color: "#000000" }),
-      makeLayer({ name: "04 Contornos definición", pattern: "contours", minThresh: 52, spacing: 0.45, passes: 1, color: "#000000" }),
+      makeLayer({ name: "01 Grano aguatinta suave (7%+)", pattern: "mezzotint", minThresh: 7, spacing: 0.88, flowLen: 8, passes: 1, color: "#3d3d3d" }),
+      makeLayer({ name: "02 Grano mezzotinta medio (44%+)", pattern: "mezzotint", minThresh: 44, spacing: 0.58, flowLen: 7, passes: 1, color: "#181818" }),
+      makeLayer({ name: "03 Sombra profunda (72%+)", pattern: "mezzotint", minThresh: 72, spacing: 0.34, flowLen: 6, passes: 1, color: "#080808" }),
+      makeLayer({ name: "04 Negro Absoluto (91%+)", pattern: "mezzotint", minThresh: 91, spacing: 0.18, flowLen: 5, passes: 2, color: "#000000" }),
+      makeLayer({ name: "05 Contornos definición", pattern: "contours", minThresh: 50, spacing: 0.45, passes: 1, color: "#000000" }),
     ],
     circulos_halo: [
-      makeLayer({ name: "01 Halo concéntrico (Mellan)", pattern: "circles", minThresh: 18, spacing: 0.95, cx: 50, cy: 40, passes: 1, color: "#b5651d" }),
-      makeLayer({ name: "02 Buril sombra (-42°)", pattern: "lines", minThresh: 46, spacing: 0.72, angle: -42, passes: 1, color: "#2b2b2b" }),
-      makeLayer({ name: "03 Negro Absoluto (+42°)", pattern: "lines", minThresh: 72, spacing: 0.36, angle: 42, passes: 2, color: "#000000" }),
-      makeLayer({ name: "04 Contornos nítidos", pattern: "contours", minThresh: 50, spacing: 0.42, passes: 1, color: "#000000" }),
+      makeLayer({ name: "01 Halo luces (6%+)", pattern: "circles", minThresh: 6, spacing: 1.50, cx: 50, cy: 40, passes: 1, color: "#c27a38" }),
+      makeLayer({ name: "02 Halo suave (17%+)", pattern: "circles", minThresh: 17, spacing: 1.00, cx: 50, cy: 40, passes: 1, color: "#a65e1e" }),
+      makeLayer({ name: "03 Halo medio (27%+)", pattern: "circles", minThresh: 27, spacing: 0.68, cx: 50, cy: 40, passes: 1, color: "#7a4414" }),
+      makeLayer({ name: "04 Buril sombra (-42°, 46%+)", pattern: "lines", minThresh: 46, spacing: 0.62, angle: -42, passes: 1, color: "#2e2e2e" }),
+      makeLayer({ name: "05 Buril cruzado (+42°, 58%+)", pattern: "lines", minThresh: 58, spacing: 0.50, angle: 42, passes: 1, color: "#1c1c1c" }),
+      makeLayer({ name: "06 Sombra profunda (0°, 74%+)", pattern: "lines", minThresh: 74, spacing: 0.34, angle: 0, passes: 1, color: "#0f0f0f" }),
+      makeLayer({ name: "07 Sombra cerrada (-20°, 86%+)", pattern: "lines", minThresh: 86, spacing: 0.23, angle: -20, passes: 1, color: "#060606" }),
+      makeLayer({ name: "08 Negro Absoluto (+70°, 95%+)", pattern: "lines", minThresh: 95, spacing: 0.16, angle: 70, passes: 2, color: "#000000" }),
+      makeLayer({ name: "09 Contornos y Aguja (24%+)", pattern: "edges", minThresh: 24, spacing: 0.38, passes: 1, color: "#000000" }),
     ],
     policromia_3colores: [
-      makeLayer({ name: "Plancha 1 — Tinta 1 (15°)", pattern: "variable_engraving", channel: "ink1", minThresh: 10, maxThresh: 100, spacing: 0.56, angle: 15, amp: 1.05, passes: 1, color: "#009fd4" }),
-      makeLayer({ name: "Plancha 2 — Tinta 2 (75°)", pattern: "variable_engraving", channel: "ink2", minThresh: 10, maxThresh: 100, spacing: 0.56, angle: 75, amp: 1.05, passes: 1, color: "#d61f69" }),
-      makeLayer({ name: "Plancha 3 — Tinta 3 (45°)", pattern: "variable_engraving", channel: "ink3", minThresh: 10, maxThresh: 100, spacing: 0.56, angle: 45, amp: 1.05, passes: 1, color: "#e8b900" }),
+      makeLayer({ name: "Plancha 1A — Tinta 1 Luces (15°, 8%+)", pattern: "variable_engraving", channel: "ink1", minThresh: 8, maxThresh: 100, spacing: 0.94, angle: 15, amp: 0.85, passes: 1, color: "#009fd4" }),
+      makeLayer({ name: "Plancha 1B — Tinta 1 Sombras (15°, 46%+)", pattern: "variable_engraving", channel: "ink1", minThresh: 46, maxThresh: 100, spacing: 0.44, angle: 15, amp: 0.65, passes: 1, color: "#009fd4" }),
+      makeLayer({ name: "Plancha 1C — Tinta 1 Profundo (15°, 82%+)", pattern: "variable_engraving", channel: "ink1", minThresh: 82, maxThresh: 100, spacing: 0.22, angle: 15, amp: 0.30, passes: 1, color: "#009fd4" }),
+      makeLayer({ name: "Plancha 2A — Tinta 2 Luces (75°, 8%+)", pattern: "variable_engraving", channel: "ink2", minThresh: 8, maxThresh: 100, spacing: 0.94, angle: 75, amp: 0.85, passes: 1, color: "#d61f69" }),
+      makeLayer({ name: "Plancha 2B — Tinta 2 Sombras (75°, 46%+)", pattern: "variable_engraving", channel: "ink2", minThresh: 46, maxThresh: 100, spacing: 0.44, angle: 75, amp: 0.65, passes: 1, color: "#d61f69" }),
+      makeLayer({ name: "Plancha 2C — Tinta 2 Profundo (75°, 82%+)", pattern: "variable_engraving", channel: "ink2", minThresh: 82, maxThresh: 100, spacing: 0.22, angle: 75, amp: 0.30, passes: 1, color: "#d61f69" }),
+      makeLayer({ name: "Plancha 3A — Tinta 3 Luces (45°, 8%+)", pattern: "variable_engraving", channel: "ink3", minThresh: 8, maxThresh: 100, spacing: 0.94, angle: 45, amp: 0.85, passes: 1, color: "#e8b900" }),
+      makeLayer({ name: "Plancha 3B — Tinta 3 Sombras (45°, 46%+)", pattern: "variable_engraving", channel: "ink3", minThresh: 46, maxThresh: 100, spacing: 0.44, angle: 45, amp: 0.65, passes: 1, color: "#e8b900" }),
+      makeLayer({ name: "Plancha 3C — Tinta 3 Profundo (45°, 82%+)", pattern: "variable_engraving", channel: "ink3", minThresh: 82, maxThresh: 100, spacing: 0.22, angle: 45, amp: 0.30, passes: 1, color: "#e8b900" }),
     ],
     hilorama_clasico: [
-      makeLayer({ name: "01 Rectas Superpuestas HD (12.000 líneas)", pattern: "hilorama", zone: "all", minThresh: 6, maxThresh: 100, genHiloMode: "superpuestas", genUnlimited: false, genMaxLen: 38, genLines: 12000, genFade: 0.08, passes: 1, color: "#0b0b0b" }),
+      makeLayer({ name: "01 Rectas Luces y Medios (6%+)", pattern: "hilorama", zone: "all", minThresh: 6, maxThresh: 100, genHiloMode: "superpuestas", genUnlimited: false, genMaxLen: 26, genLines: 6500, genFade: 0.16, passes: 1, color: "#1c1c1c" }),
+      makeLayer({ name: "02 Rectas Sombras Medias (64%+)", pattern: "hilorama", zone: "all", minThresh: 64, maxThresh: 100, genHiloMode: "superpuestas", genUnlimited: false, genMaxLen: 20, genLines: 4500, genFade: 0.12, passes: 1, color: "#0e0e0e" }),
+      makeLayer({ name: "03 Rectas Negras Profundas (84%+)", pattern: "hilorama", zone: "all", minThresh: 84, maxThresh: 100, genHiloMode: "superpuestas", genUnlimited: false, genMaxLen: 15, genLines: 4500, genFade: 0.08, passes: 1, color: "#000000" }),
     ],
     hilorama_tricolor: [
-      makeLayer({ name: "Plancha 1 — Rectas Tinta 1", pattern: "hilorama", channel: "ink1", minThresh: 6, maxThresh: 100, genHiloMode: "superpuestas", genUnlimited: false, genMaxLen: 34, genLines: 8000, genFade: 0.09, passes: 1, color: "#009fd4" }),
-      makeLayer({ name: "Plancha 2 — Rectas Tinta 2", pattern: "hilorama", channel: "ink2", minThresh: 6, maxThresh: 100, genHiloMode: "superpuestas", genUnlimited: false, genMaxLen: 34, genLines: 8000, genFade: 0.09, passes: 1, color: "#d61f69" }),
-      makeLayer({ name: "Plancha 3 — Rectas Tinta 3", pattern: "hilorama", channel: "ink3", minThresh: 6, maxThresh: 100, genHiloMode: "superpuestas", genUnlimited: false, genMaxLen: 34, genLines: 7500, genFade: 0.09, passes: 1, color: "#e8b900" }),
+      makeLayer({ name: "Plancha 1A — Rectas Tinta 1 (6%+)", pattern: "hilorama", channel: "ink1", minThresh: 6, maxThresh: 100, genHiloMode: "superpuestas", genUnlimited: false, genMaxLen: 24, genLines: 4200, genFade: 0.16, passes: 1, color: "#009fd4" }),
+      makeLayer({ name: "Plancha 1B — Tinta 1 Sombras (72%+)", pattern: "hilorama", channel: "ink1", minThresh: 72, maxThresh: 100, genHiloMode: "superpuestas", genUnlimited: false, genMaxLen: 16, genLines: 3000, genFade: 0.10, passes: 1, color: "#009fd4" }),
+      makeLayer({ name: "Plancha 2A — Rectas Tinta 2 (6%+)", pattern: "hilorama", channel: "ink2", minThresh: 6, maxThresh: 100, genHiloMode: "superpuestas", genUnlimited: false, genMaxLen: 24, genLines: 4200, genFade: 0.16, passes: 1, color: "#d61f69" }),
+      makeLayer({ name: "Plancha 2B — Tinta 2 Sombras (72%+)", pattern: "hilorama", channel: "ink2", minThresh: 72, maxThresh: 100, genHiloMode: "superpuestas", genUnlimited: false, genMaxLen: 16, genLines: 3000, genFade: 0.10, passes: 1, color: "#d61f69" }),
+      makeLayer({ name: "Plancha 3A — Rectas Tinta 3 (6%+)", pattern: "hilorama", channel: "ink3", minThresh: 6, maxThresh: 100, genHiloMode: "superpuestas", genUnlimited: false, genMaxLen: 24, genLines: 4200, genFade: 0.16, passes: 1, color: "#e8b900" }),
+      makeLayer({ name: "Plancha 3B — Tinta 3 Sombras (72%+)", pattern: "hilorama", channel: "ink3", minThresh: 72, maxThresh: 100, genHiloMode: "superpuestas", genUnlimited: false, genMaxLen: 16, genLines: 3000, genFade: 0.10, passes: 1, color: "#e8b900" }),
     ],
     tsp_trazo_unico: [
-      makeLayer({ name: "01 Línea Continua Única (TSP · 1 Trazo)", pattern: "tsp_one_line", zone: "all", minThresh: 10, maxThresh: 100, spacing: 0.78, passes: 1, color: "#0e0e0e" }),
+      makeLayer({ name: "01 Línea Continua Única (TSP · 1 Trazo)", pattern: "tsp_one_line", zone: "all", minThresh: 8, maxThresh: 100, spacing: 0.42, passes: 1, color: "#080808" }),
     ],
     malla_voronoi: [
-      makeLayer({ name: "01 Malla Delaunay / Voronoi Tonal", pattern: "voronoi_net", zone: "all", minThresh: 10, maxThresh: 100, spacing: 1.15, genSubMode: "delaunay", passes: 1, color: "#121212" }),
+      makeLayer({ name: "01 Malla Delaunay / Voronoi (Grises a Negro)", pattern: "voronoi_net", zone: "all", minThresh: 6, maxThresh: 100, spacing: 0.72, genSubMode: "delaunay", passes: 1, color: "#20232a" }),
+      makeLayer({ name: "02 Malla Densa Negros Profundos", pattern: "voronoi_net", zone: "all", minThresh: 72, maxThresh: 100, spacing: 0.42, genSubMode: "delaunay", passes: 1, color: "#000000" }),
+      makeLayer({ name: "03 Contornos y Marco fino (Aguja)", pattern: "edges", zone: "all", minThresh: 22, maxThresh: 100, spacing: 0.38, passes: 1, color: "#000000" }),
     ],
     garabato_continuo: [
-      makeLayer({ name: "01 Garabato Continuo (Punta Seca Libre)", pattern: "scribble_walk", zone: "all", minThresh: 12, maxThresh: 100, spacing: 0.55, passes: 1, color: "#111111" }),
+      makeLayer({ name: "01 Garabato Continuo (Punta Seca 8%+)", pattern: "scribble_walk", zone: "all", minThresh: 8, maxThresh: 100, spacing: 0.58, passes: 1, color: "#1c1c1c" }),
+      makeLayer({ name: "02 Garabato Profundo Negros (78%+)", pattern: "scribble_walk", zone: "all", minThresh: 78, maxThresh: 100, spacing: 0.28, passes: 1, color: "#000000" }),
     ],
     curva_hilbert: [
-      makeLayer({ name: "01 Curva de Hilbert Adaptativa (Sin cruces)", pattern: "hilbert_peano", zone: "all", minThresh: 10, maxThresh: 100, genDepth: 9, genHilbBias: 65, passes: 1, color: "#101010" }),
+      makeLayer({ name: "01 Curva de Hilbert Adaptativa HD (8%+)", pattern: "hilbert_peano", zone: "all", minThresh: 8, maxThresh: 100, genDepth: 10, genHilbBias: 85, passes: 1, color: "#141414" }),
+      makeLayer({ name: "02 Hilbert Negro Absoluto (92%+)", pattern: "hilbert_peano", zone: "all", minThresh: 92, maxThresh: 100, genDepth: 10, genHilbBias: 100, passes: 2, color: "#000000" }),
+      makeLayer({ name: "03 Contornos y Aguja (24%+)", pattern: "edges", zone: "all", minThresh: 24, maxThresh: 100, spacing: 0.38, passes: 1, color: "#000000" }),
     ],
   };
 
@@ -516,10 +562,10 @@
     const out = [];
     for (let i = 0; i < hatchCount; i++) {
       const t = hatchCount === 1 ? 0 : i / (hatchCount - 1);
-      const minThresh = Math.round(20 + t * 66);
-      const spacing = Math.round((0.96 - t * 0.72) * 100) / 100;
+      const minThresh = Math.round(7 + t * 87);
+      const spacing = Math.round((0.96 - t * 0.80) * 100) / 100;
       const angle = angles[i % angles.length];
-      const passes = t >= 0.85 ? 3 : t >= 0.58 ? 2 : 1;
+      const passes = t >= 0.80 ? 2 : 1;
       const label =
         t < 0.25 ? "Tono suave" :
           t < 0.50 ? "Sombra media" :
@@ -556,7 +602,7 @@
     state.pickingCenterLayerId = null;
     canvasStage.classList.remove("picking-center");
     pickCenterBanner.hidden = true;
-    state.layers = items.map((item) => ({ ...item, id: state.nextId++ }));
+    state.layers = items.map((item) => ({ ...item, _baseSpacing: item.spacing, id: state.nextId++ }));
     if (key === "policromia_3colores") {
       // Sync newly created 3-plate layers with current chosen tricolor inks
       for (const l of state.layers) {
@@ -568,6 +614,7 @@
     state.cache.clear();
     syncTricolorBoxVisibility();
     rebuildLayerUI();
+    window.dispatchEvent(new CustomEvent("burilaser:preset-loaded", { detail: { key } }));
     if (!skipProcess) scheduleProcess(key === "policromia_3colores");
   }
 
@@ -2475,6 +2522,64 @@
   btnAddLayer.addEventListener("click", () => addLayer(null));
   btnExportMaster.addEventListener("click", exportMasterSVG);
   btnExportZip.addEventListener("click", exportAllZip);
+
+  // V7: Doble toque táctil en el tapiz (en modo pan alterna zoom 100% <-> 250%)
+  let lastTapTime = 0;
+  canvasStage.addEventListener("pointerup", (e) => {
+    if (e.pointerType !== "touch" || activePointers.size > 0 || state.tool !== "pan") return;
+    const now = performance.now();
+    if (now - lastTapTime < 280) {
+      lastTapTime = 0;
+      const targetZoom = state.zoom > 1.5 ? 1.0 : 2.5;
+      state.zoom = targetZoom;
+      if (targetZoom === 1.0) {
+        state.panX = 0;
+        state.panY = 0;
+      }
+      $("zoomLabel").textContent = `${Math.round(state.zoom * 100)}%`;
+      applyPanTransform();
+      scheduleZoomHdRedraw();
+    } else {
+      lastTapTime = now;
+    }
+  });
+
+  // V7: Puente ligero para levels.js (3 niveles progresivos y macro-controles seguros)
+  window.BuriLaserAPI = {
+    getState: () => state,
+    getStyleRange,
+    loadPreset: (key, skipProcess) => loadPreset(key, !!skipProcess),
+    scaleAllLayersSpacing: (factor) => {
+      if (!state.layers || !state.layers.length) return;
+      for (const layer of state.layers) {
+        if (typeof layer._baseSpacing !== "number") layer._baseSpacing = layer.spacing;
+        const r = getStyleRange(layer.pattern);
+        const scaled = Math.max(r.min, Math.min(r.max, layer._baseSpacing * factor));
+        layer.spacing = Math.round(scaled * 100) / 100;
+      }
+      state.cache.clear();
+      rebuildLayerUI();
+      scheduleProcess(false);
+    },
+    setMacroTone: (val) => {
+      const c = Math.max(-40, Math.min(80, Math.round(6 + val * 1.15)));
+      const bp = Math.max(0, Math.min(25, Math.round(2 + Math.max(0, val * 0.35))));
+      const wp = Math.max(75, Math.min(100, Math.round(98 - Math.max(0, -val * 0.25))));
+      if ($("contrast")) {
+        $("contrast").value = String(c);
+        if ($("valContrast")) $("valContrast").textContent = String(c);
+      }
+      if ($("blackPoint")) {
+        $("blackPoint").value = String(bp);
+        if ($("valBlackPt")) $("valBlackPt").textContent = `${bp}%`;
+      }
+      if ($("whitePoint")) {
+        $("whitePoint").value = String(wp);
+        if ($("valWhitePt")) $("valWhitePt").textContent = `${wp}%`;
+      }
+      scheduleProcess(true);
+    },
+  };
 
   loadPreset("talla_modulada", true);
 })();
