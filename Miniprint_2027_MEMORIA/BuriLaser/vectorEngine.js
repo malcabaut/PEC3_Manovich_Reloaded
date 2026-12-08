@@ -300,6 +300,7 @@
     const levelSpan = Math.max(0.05, wp - bp);
     const cFactor = (259 * (contrast + 255)) / (255 * (259 - contrast));
     const invGamma = 1.0 / Math.max(0.1, gamma);
+    const zoneLut = opts.zoneLut || null;
 
     for (let i = 0, p = 0; i < n; i++, p += 4) {
       let v = procLum[i] / 255.0;
@@ -311,6 +312,7 @@
       let dark = 1.0 - v;
       if (invert) dark = 1.0 - dark;
       dark = Math.max(0, Math.min(1, dark));
+      if (zoneLut) dark = zoneLut[(dark * 255 + 0.5) | 0];
       baseLuma[i] = dark;
       luma[i] = dark;
 

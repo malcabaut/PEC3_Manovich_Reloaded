@@ -1261,3 +1261,196 @@ body[data-level="intermediate"] .param-dots-row .layer-dottonescale {
     height: 22px;
   }
 }
+
+
+/* ============================================================================
+   BARRA SISTEMA DE ZONAS (1 selector ±2 Básico · 2 ±4 Medio · 4 ±8 Avanzado)
+   ============================================================================ */
+.zone-bar-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px 3px 9px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid var(--border);
+  min-width: 175px;
+  flex: 1 1 200px;
+  max-width: 340px;
+}
+
+.zone-bar-controls {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+/* Modo 1 selector (Básico): una sola fila limpia */
+.zone-band-single {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Modos 2 y 4 selectores (Medio / Avanzado): bandas compactas lado a lado */
+.zone-band {
+  flex: 1 1 0;
+  min-width: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zone-band-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  line-height: 1;
+}
+
+.zone-band-name {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.zone-bar-end {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  min-width: 16px;
+  text-align: center;
+  user-select: none;
+}
+
+.zone-shift-slider {
+  width: 100%;
+  flex: 1 1 auto;
+  min-width: 42px;
+  height: 9px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f5f1e8 0%, #9b968d 50%, #0a0a0a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  outline: none;
+  cursor: pointer;
+}
+
+.zone-band .zone-shift-slider {
+  height: 7px;
+}
+
+.zone-shift-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.7);
+  cursor: ew-resize;
+}
+
+.zone-band .zone-shift-slider::-webkit-slider-thumb {
+  width: 13px;
+  height: 13px;
+}
+
+.zone-shift-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.7);
+  cursor: ew-resize;
+}
+
+.zone-band .zone-shift-slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+}
+
+.zone-shift-out {
+  font-size: 10px;
+  font-weight: 700;
+  color: #f8c39b;
+  min-width: 32px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.zone-band .zone-shift-out {
+  font-size: 9px;
+  min-width: 0;
+}
+
+.zone-bar-reset {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.zone-bar-reset:hover {
+  color: #fff;
+  border-color: var(--accent);
+}
+.zone-bar-wrap.is-modified {
+  border-color: rgba(217, 119, 54, 0.75);
+}
+.zone-bar-wrap.is-modified .zone-bar-reset {
+  color: #f8c39b;
+  border-color: rgba(217, 119, 54, 0.6);
+}
+
+@media (max-width: 900px) {
+  body[data-level="beginner"] .segmented {
+    width: auto;
+    flex: 0 0 auto;
+    order: 5;
+  }
+  .zone-bar-wrap {
+    order: 6;
+    flex: 1 1 135px;
+    max-width: none;
+    min-width: 120px;
+  }
+  body[data-level="intermediate"] .zone-bar-wrap,
+  body[data-level="advanced"] .zone-bar-wrap {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  .zone-shift-slider {
+    height: 11px;
+  }
+  .zone-shift-slider::-webkit-slider-thumb {
+    width: 19px;
+    height: 19px;
+  }
+}

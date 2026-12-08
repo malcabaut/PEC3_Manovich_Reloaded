@@ -127,8 +127,67 @@
     },
   };
 
+  // Configuración del Sistema de Zonas por nivel:
+  // Básico: 1 selector (±2 Z) · Medio: 2 selectores (±4 Z) · Avanzado: 3 selectores (±8 Z)
+  const ZONE_BAND_PRESETS = {
+    beginner: {
+      max: 2,
+      bands: [
+        {
+          label: "Zonas",
+          tip: "Desplazamiento global de todas las zonas (−2 Z a +2 Z)",
+          anchor: 0.5,
+          grad: "linear-gradient(90deg, #f5f1e8 0%, #9b968d 50%, #0a0a0a 100%)",
+        },
+      ],
+    },
+    intermediate: {
+      max: 4,
+      bands: [
+        {
+          label: "Luces",
+          tip: "Desplazar Luces y medios claros (Zonas I–V · −4 Z a +4 Z)",
+          anchor: 0.25,
+          grad: "linear-gradient(90deg, #f5f1e8 0%, #c8c3b8 55%, #7e7a72 100%)",
+        },
+        {
+          label: "Negros",
+          tip: "Desplazar Sombras y negro 100 % (Zonas VI–X · −4 Z a +4 Z)",
+          anchor: 0.78,
+          grad: "linear-gradient(90deg, #7e7a72 0%, #3a3835 55%, #070707 100%)",
+        },
+      ],
+    },
+    advanced: {
+      max: 8,
+      bands: [
+        {
+          label: "Luces",
+          tip: "Zonas I–III · Altas luces (10–35 %) · −8 Z a +8 Z",
+          anchor: 0.20,
+          grad: "linear-gradient(90deg, #f5f1e8 0%, #d2cdc2 100%)",
+        },
+        {
+          label: "Medios",
+          tip: "Zonas IV–VII · Tonos medios (35–75 %) · −8 Z a +8 Z",
+          anchor: 0.55,
+          grad: "linear-gradient(90deg, #c2bdb2 0%, #5e5b55 100%)",
+        },
+        {
+          label: "Negros",
+          tip: "Zonas VIII–X · Sombras y negro 100 % (75–100 %) · −8 Z a +8 Z",
+          anchor: 0.90,
+          grad: "linear-gradient(90deg, #4b4945 0%, #050505 100%)",
+        },
+      ],
+    },
+  };
+
   let currentLevel = "beginner";
   let sheetState = "normal"; // compact | normal | expanded
+  let zoneBands = ZONE_BAND_PRESETS.beginner.bands;
+  let zoneShifts = [0]; // En zonas de 10 % por banda (ej. -2 => el 100 % pasa a 80 %)
+  let zoneTimer = null;
 
   function $(id) {
     return document.getElementById(id);
@@ -333,6 +392,9 @@
       badgeHint.textContent = LEVEL_META[level].hint;
     }
 
+    // Reconfigurar barra del Sistema de Zonas (2 / 4 / 8 puntos) conservando la curva activa
+    rebuildZoneBarForLevel(level);
+
     if (persist) {
       try {
         localStorage.setItem(STORAGE_KEY, level);
@@ -342,6 +404,173 @@
     }
 
     window.dispatchEvent(new CustomEvent("burilaser:level-changed", { detail: { level } }));
+  }
+
+  // --- Barra de desplazamiento del Sistema de Zonas (1 / 2 / 4 selectores) ---
+  function smoothstep(edge0, edge1, x) {
+    const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(1e-6, edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function evalZoneShiftAt(d, bands, shifts) {
+    const n = bands.length;
+    if (n === 1) return shifts[0] || 0;
+    if (d <= bands[0].anchor) return shifts[0] || 0;
+    if (d >= bands[n - 1].anchor) return shifts[n - 1] || 0;
+    for (let k = 0; k < n - 1; k++) {
+      const a0 = bands[k].anchor;
+      const a1 = bands[k + 1].anchor;
+      if (d <= a1) {
+        const t = smoothstep(a0, a1, d);
+        return (shifts[k] || 0) + ((shifts[k + 1] || 0) - (shifts[k] || 0)) * t;
+      }
+    }
+    return shifts[n - 1] || 0;
+  }
+
+  function buildZoneLut() {
+    const isModified = zoneShifts.some((v) => Math.abs(v) >= 0.01);
+    if (!isModified) return null;
+    const lut = new Float32Array(256);
+    for (let i = 0; i < 256; i++) {
+      const d = i / 255;
+      const delta = evalZoneShiftAt(d, zoneBands, zoneShifts) * 0.10; // 1 zona = 10 %
+      if (delta < 0) {
+        // Aclarar: desplaza las zonas hacia abajo (ej. Negros -2 Z => 100 % se graba como 80 %)
+        lut[i] = Math.max(0, d + delta);
+      } else {
+        // Oscurecer: preserva el blanco puro del papel (0..2 %) y sube el resto de zonas
+        const mask = smoothstep(0.015, 0.06, d);
+        lut[i] = Math.min(1, d + delta * mask);
+      }
+    }
+    return lut;
+  }
+
+  function formatZoneShift(v, compact) {
+    if (Math.abs(v) < 0.01) return compact ? "0" : "0 Z";
+    const sign = v > 0 ? "+" : "−";
+    const abs = Math.abs(v);
+    const str = Number.isInteger(abs) ? String(abs) : abs.toFixed(1);
+    return compact ? `${sign}${str}` : `${sign}${str} Z`;
+  }
+
+  function pushZoneLut(immediate) {
+    const isModified = zoneShifts.some((v) => Math.abs(v) >= 0.01);
+    const wrap = $("zoneBarWrap");
+    if (wrap) wrap.classList.toggle("is-modified", isModified);
+
+    const apply = () => {
+      if (window.BuriLaserAPI && typeof window.BuriLaserAPI.setZoneLut === "function") {
+        window.BuriLaserAPI.setZoneLut(buildZoneLut());
+      }
+    };
+    if (zoneTimer) clearTimeout(zoneTimer);
+    if (immediate) apply();
+    else zoneTimer = setTimeout(apply, 60);
+  }
+
+  function rebuildZoneBarForLevel(level) {
+    const cfg = ZONE_BAND_PRESETS[level] || ZONE_BAND_PRESETS.beginner;
+    const prevBands = zoneBands;
+    const prevShifts = zoneShifts;
+
+    // Remuestrear la curva actual en los nuevos anclajes para conservar el ajuste al cambiar de nivel
+    const nextShifts = cfg.bands.map((b) => {
+      const raw = evalZoneShiftAt(b.anchor, prevBands, prevShifts);
+      const clamped = Math.max(-cfg.max, Math.min(cfg.max, raw));
+      return Math.round(clamped * 4) / 4; // cuantizar a pasos de 0.25 Z
+    });
+
+    zoneBands = cfg.bands;
+    zoneShifts = nextShifts;
+
+    const host = $("zoneBarControls");
+    if (!host) {
+      pushZoneLut(true);
+      return;
+    }
+
+    host.innerHTML = "";
+    const isSingle = cfg.bands.length === 1;
+
+    cfg.bands.forEach((band, idx) => {
+      const slider = document.createElement("input");
+      slider.type = "range";
+      slider.className = "zone-shift-slider";
+      slider.min = String(-cfg.max);
+      slider.max = String(cfg.max);
+      slider.step = "0.25";
+      slider.value = String(zoneShifts[idx]);
+      slider.style.background = band.grad;
+      slider.title = `${band.tip} · Doble clic = 0 Z`;
+      slider.setAttribute("aria-label", band.tip);
+
+      const out = document.createElement("output");
+      out.className = "zone-shift-out";
+      out.textContent = formatZoneShift(zoneShifts[idx], !isSingle);
+
+      const updateVal = (immediate) => {
+        const v = parseFloat(slider.value) || 0;
+        zoneShifts[idx] = v;
+        out.textContent = formatZoneShift(v, !isSingle);
+        pushZoneLut(immediate);
+      };
+
+      slider.addEventListener("input", () => updateVal(false));
+      slider.addEventListener("change", () => updateVal(true));
+      slider.addEventListener("dblclick", () => {
+        slider.value = "0";
+        updateVal(true);
+      });
+
+      if (isSingle) {
+        const row = document.createElement("div");
+        row.className = "zone-band-single";
+        const minLbl = document.createElement("span");
+        minLbl.className = "zone-bar-end";
+        minLbl.textContent = `−${cfg.max}`;
+        const maxLbl = document.createElement("span");
+        maxLbl.className = "zone-bar-end";
+        maxLbl.textContent = `+${cfg.max}`;
+        row.appendChild(minLbl);
+        row.appendChild(slider);
+        row.appendChild(maxLbl);
+        row.appendChild(out);
+        host.appendChild(row);
+      } else {
+        const cell = document.createElement("div");
+        cell.className = "zone-band";
+        cell.title = band.tip;
+        const head = document.createElement("div");
+        head.className = "zone-band-head";
+        const name = document.createElement("span");
+        name.className = "zone-band-name";
+        name.textContent = band.label;
+        head.appendChild(name);
+        head.appendChild(out);
+        cell.appendChild(head);
+        cell.appendChild(slider);
+        host.appendChild(cell);
+      }
+    });
+
+    pushZoneLut(true);
+  }
+
+  function resetZoneBar() {
+    zoneShifts = zoneBands.map(() => 0);
+    const host = $("zoneBarControls");
+    if (host) {
+      const isSingle = zoneBands.length === 1;
+      host.querySelectorAll(".zone-shift-slider").forEach((el) => {
+        el.value = "0";
+      });
+      host.querySelectorAll(".zone-shift-out").forEach((el) => {
+        el.textContent = formatZoneShift(0, !isSingle);
+      });
+    }
+    pushZoneLut(true);
   }
 
   // --- Bottom-Sheet táctil móvil (3 alturas: compact | normal | expanded) ---
@@ -499,6 +728,9 @@
     $("railAutoBg")?.addEventListener("click", () => {
       $("btnAutoBg")?.click();
     });
+
+    // 10b. Reset global de la barra del Sistema de Zonas (1 / 2 / 4 selectores)
+    $("btnZoneBarReset")?.addEventListener("click", resetZoneBar);
 
     // 11. Escuchar cambios de preset o imagen cargada desde app.js
     $("presetSelect")?.addEventListener("change", () => {

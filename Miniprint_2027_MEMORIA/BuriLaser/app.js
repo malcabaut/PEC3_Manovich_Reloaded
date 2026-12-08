@@ -1025,6 +1025,7 @@
       mirrorX: state.viewMirrored,
       zonePaintBuffer: state.zonePaintBuffer,
       zoneToneAdjustments: state.zoneToneAdjustments,
+      zoneLut: state.zoneLut || null,
       tricolorInks: [inkColor1El.value, inkColor2El.value, inkColor3El.value],
       wholeStroke: wholeStrokeModeEl.checked,
       rdpTolerance: parseFloat(rdpToleranceEl.value) || 0,
@@ -2560,6 +2561,10 @@
       state.cache.clear();
       rebuildLayerUI();
       scheduleProcess(false);
+    },
+    setZoneLut: (lut) => {
+      state.zoneLut = lut || null;
+      scheduleProcess(true);
     },
     setMacroTone: (val) => {
       const c = Math.max(-40, Math.min(80, Math.round(6 + val * 1.15)));
