@@ -246,6 +246,86 @@ html, body {
 .banner-orange { background: rgba(217, 119, 54, 0.28); border: 1px solid rgba(217, 119, 54, 0.75); color: #ffedd5; }
 .banner-dark { background: rgba(15, 18, 25, 0.85); border: 1px solid rgba(255,255,255,0.16); color: #e2e8f0; }
 
+.turbo-toast {
+  position: absolute;
+  bottom: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(calc(100% - 24px), 640px);
+  padding: 7px 11px 7px 13px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+.turbo-toast > span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.turbo-toast-warn {
+  background: rgba(26, 20, 14, 0.94);
+  border: 1px solid rgba(217, 119, 54, 0.75);
+  color: #ffedd5;
+}
+.turbo-toast-active {
+  background: rgba(14, 24, 34, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  color: #e0f2fe;
+}
+.turbo-toast-btn {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.turbo-toast-active .turbo-toast-btn {
+  background: rgba(56, 189, 248, 0.25);
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #e0f2fe;
+}
+.turbo-toast-btn:hover { filter: brightness(1.12); }
+.turbo-toast-close {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 2px 4px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.turbo-toast-close:hover { color: #fff; }
+@media (max-width: 900px) {
+  .turbo-toast {
+    left: 10px;
+    right: 10px;
+    bottom: 52px;
+    transform: none;
+    width: auto;
+    max-width: none;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    gap: 6px;
+  }
+  .turbo-toast-btn {
+    padding: 4px 8px;
+    font-size: 10.5px;
+  }
+}
+
 .empty-state {
   max-width: 660px;
   max-height: calc(100vh - 150px);

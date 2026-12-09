@@ -1056,9 +1056,18 @@
     state.renderTimer = setTimeout(runIncrementalPipeline, 130);
   }
 
+  let turboHintDismissed = false;
+  function syncTurboBanners() {
+    const activeBanner = $("turboActiveBanner");
+    const hintBanner = $("turboHintBanner");
+    if (activeBanner) activeBanner.hidden = !turboModeEl.checked;
+    if (turboModeEl.checked && hintBanner) hintBanner.hidden = true;
+  }
+
   function runIncrementalPipeline() {
     if (!state.image) return;
     const jobId = ++currentJobId;
+    const tStart = performance.now();
     const opts = getGlobalOpts();
     const isDraft = turboModeEl.checked;
     const dirtyBeforeField = needsFieldRecompute || !state.imageFields;
@@ -1107,6 +1116,14 @@
         if (idx >= toCompute.length) {
           busyOverlay.hidden = true;
           refreshStatsAndCanvas();
+          const elapsedMs = performance.now() - tStart;
+          if (anyHeavy && !isDraft && elapsedMs >= 2000 && !turboHintDismissed) {
+            const secs = (elapsedMs / 1000).toFixed(1).replace(".", ",");
+            if ($("turboHintText")) {
+              $("turboHintText").textContent = `⚡ Tardó ${secs} s en calcular. Habilita el modo Turbo para ir más rápido y quítalo al final para ver la imagen real generada.`;
+            }
+            if ($("turboHintBanner")) $("turboHintBanner").hidden = false;
+          }
           return;
         }
         const job = toCompute[idx];
@@ -1206,8 +1223,21 @@
     }
   }
 
+  let panRafId = 0;
   function applyPanTransform() {
-    previewWrapper.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.zoom})`;
+    if (panRafId) return;
+    panRafId = requestAnimationFrame(() => {
+      panRafId = 0;
+      previewWrapper.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.zoom})`;
+    });
+  }
+
+  let lastRenderedLodTier = -1;
+  function getZoomLodSpec() {
+    if (turboModeEl.checked) return { tier: 0, scale: 1.25, maxPx: 1000 };
+    if (state.zoom <= 1.8) return { tier: 1, scale: 1.85, maxPx: 1350 };
+    if (state.zoom <= 4.0) return { tier: 2, scale: 2.8, maxPx: 2000 };
+    return { tier: 3, scale: 4.2, maxPx: 2800 };
   }
 
   // Crisp Zoom-Aware Vector Layer Bitmap Cache (re-rasterizes razor-sharp lines up to 3200px when zooming!)
@@ -1259,11 +1289,10 @@
     const cssW = Math.round(W * basePxPerMm);
     const cssH = Math.round(H * basePxPerMm);
 
-    // V4 CRISP HD ZOOM: scales internal canvas buffer dynamically with zoom (or lighter in Turbo mode for speed!)
-    const isTurbo = turboModeEl.checked;
-    const desiredScale = isTurbo ? 1.35 : Math.max(2.0, Math.min(7.0, state.zoom * 1.15));
-    const maxPx = isTurbo ? 1400 : 4400;
-    const hiResScale = Math.min(desiredScale, maxPx / Math.max(cssW, cssH, 1));
+    // V7 LOD DISCRETO: solo 3 niveles de resolución HD (+ 1 en Turbo) para que zoom y pan vayan a 60 FPS sin re-rasterizar en cada paso
+    const lod = getZoomLodSpec();
+    lastRenderedLodTier = lod.tier;
+    const hiResScale = Math.min(lod.scale, lod.maxPx / Math.max(cssW, cssH, 1));
     const bufW = Math.max(1, Math.round(cssW * hiResScale));
     const bufH = Math.max(1, Math.round(cssH * hiResScale));
 
@@ -1388,8 +1417,9 @@
 
   function scheduleZoomHdRedraw() {
     if (!state.imageFields) return;
+    if (getZoomLodSpec().tier === lastRenderedLodTier) return;
     if (state.zoomRedrawTimer) clearTimeout(state.zoomRedrawTimer);
-    state.zoomRedrawTimer = setTimeout(() => renderPreviewCanvas(), 90);
+    state.zoomRedrawTimer = setTimeout(() => renderPreviewCanvas(), 280);
   }
 
   function isVeryDark(hex) {
@@ -1901,9 +1931,31 @@
     return c.toDataURL("image/png");
   }
 
+  const DEMO_PRESET_MAP = {
+    esfera: "negro_absoluto_hd",
+    paisaje: "taller_zonas",
+    retrato: "talla_modulada",
+    bodegon: "policromia_3colores",
+    dibujo_tinta: "trazos_reales_estampa",
+    arquitectura: "circulos_halo",
+    macro_organico: "policromia_3colores",
+    escultura: "punteado_laser",
+  };
+
   function loadDemoEntry(entry) {
+    const presetKey = entry.preset || DEMO_PRESET_MAP[entry.id] || null;
     const img = new Image();
-    img.onload = () => setNewImage(img, entry.fileName, `${entry.title} (${img.naturalWidth}×${img.naturalHeight} px)`);
+    img.onload = () => {
+      if (presetKey) {
+        if (presetSelect) presetSelect.value = presetKey;
+        loadPreset(presetKey, true);
+        if (entry.id === "macro_organico") {
+          for (const l of state.layers) l.pattern = "flow";
+          rebuildLayerUI();
+        }
+      }
+      setNewImage(img, entry.fileName, `${entry.title} (${img.naturalWidth}×${img.naturalHeight} px)`);
+    };
     img.src = entry.dataUrl;
   }
 
@@ -1912,7 +1964,7 @@
       id: "esfera",
       title: "Esfera + Texto",
       subtitle: "GRABADO LÁSER",
-      tag: "Degradado · Halo",
+      tag: "Talla Dulce HD",
       fileName: "prueba_esfera_grabado_laser",
       dataUrl: buildSphereDemoDataUrl(),
     };
@@ -2115,7 +2167,24 @@
   syncChaosUI("machine");
 
   regBorderEl.addEventListener("change", () => renderPreviewCanvas());
-  turboModeEl.addEventListener("change", () => scheduleProcess(false));
+  turboModeEl.addEventListener("change", () => {
+    syncTurboBanners();
+    scheduleProcess(false);
+  });
+  $("btnEnableTurboHint")?.addEventListener("click", () => {
+    turboModeEl.checked = true;
+    syncTurboBanners();
+    scheduleProcess(false);
+  });
+  $("btnDismissTurboHint")?.addEventListener("click", () => {
+    turboHintDismissed = true;
+    if ($("turboHintBanner")) $("turboHintBanner").hidden = true;
+  });
+  $("btnDisableTurboBanner")?.addEventListener("click", () => {
+    turboModeEl.checked = false;
+    syncTurboBanners();
+    scheduleProcess(false);
+  });
   paperBgEl.addEventListener("change", () => { canvasStage.classList.toggle("paper-mode", paperBgEl.checked); renderPreviewCanvas(); });
 
   // Varnish & Zone Workshop Toolbar Events
@@ -2480,7 +2549,7 @@
 
   canvasStage.addEventListener("pointerdown", (e) => {
     // Never intercept clicks on floating HUD controls or empty-state gallery
-    if (e.target && e.target.closest && e.target.closest(".hud-zoom, .hud-stats, .empty-state")) return;
+    if (e.target && e.target.closest && e.target.closest(".hud-zoom, .hud-stats, .empty-state, .turbo-toast")) return;
     if (!state.imageFields) return;
 
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });

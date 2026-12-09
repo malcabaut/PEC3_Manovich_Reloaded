@@ -76,6 +76,17 @@
         <div id="pickCenterBanner" class="floating-banner banner-orange" hidden>⊕ Haz clic sobre la imagen para fijar el centro (Esc cancelar)</div>
         <div id="zonePaintBanner" class="floating-banner banner-dark" hidden></div>
 
+        <!-- AVISO INTELIGENTE DE CÁLCULO LENTO (> 2 s) Y RECORDATORIO MODO TURBO -->
+        <div id="turboHintBanner" class="turbo-toast turbo-toast-warn" hidden role="status">
+          <span id="turboHintText">⚡ Este estilo tardó más de 2 s. Activa el modo Turbo para editar más rápido y quítalo al final para ver la imagen real generada.</span>
+          <button id="btnEnableTurboHint" type="button" class="turbo-toast-btn">⚡ Activar Turbo</button>
+          <button id="btnDismissTurboHint" type="button" class="turbo-toast-close" title="Cerrar aviso">✕</button>
+        </div>
+        <div id="turboActiveBanner" class="turbo-toast turbo-toast-active" hidden role="status">
+          <span>⚡ <strong>Modo Turbo activo</strong> (vista rápida) — quítalo para ver la imagen real generada.</span>
+          <button id="btnDisableTurboBanner" type="button" class="turbo-toast-btn">Ver imagen real HD</button>
+        </div>
+
         <div id="emptyState" class="empty-state">
           <div class="empty-glyph">✦</div>
           <h2>BuriLáser</h2>
@@ -114,7 +125,7 @@
 
         <!-- PÍLDORA FLOTANTE DE ZOOM Y VISTA (ABAJO CENTRO) -->
         <div class="hud-zoom">
-          <label class="hud-check" data-min-level="advanced" title="Vista borrador rápida (desactiva para máxima nitidez)">
+          <label class="hud-check" title="Vista borrador rápida (quítalo al final para ver la imagen real generada en HD)">
             <input type="checkbox" id="turboMode" />
             <span>⚡ Turbo</span>
           </label>
